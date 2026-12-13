@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Система</title>
+<meta name="claude:search" content="Приложение для прокачки себя в реальной жизни в стиле RPG-системы: уровни, опыт, ранги от E до S, характеристики, ежедневный квест со штрафной зоной за пропуск, свои квесты разной сложности и достижения с титулами. Тёмный интерфейс со светящимися синими голографическими окнами. Похоже на трекер привычек, геймифицированный как ролевая игра.">
+<meta name="theme-color" content="#05070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Система">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05070d;--line:#1d3b6b;--glow:#46b0ff;--soft:rgba(70,176,255,.14);--ink:#e9f2ff;--dim:#8ea3c4;--red:#ff3d5a;--ok:#7fe0ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(120% 55% at 50% -8%,#123468 0,rgba(5,7,13,0) 62%),linear-gradient(rgba(70,176,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(70,176,255,.045) 1px,transparent 1px);
+ background-size:auto,28px 28px,28px 28px;background-attachment:fixed}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 100px)}
+h1,h2,.num,.hd,button,.rank{font-family:'Chakra Petch',Inter,sans-serif}
+h1{font-size:30px;line-height:1.05;margin:0}
+p{margin:0}
+.win{position:relative;background:linear-gradient(180deg,rgba(13,30,62,.88),rgba(7,13,27,.92));border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px;
+ box-shadow:inset 0 0 0 1px rgba(70,176,255,.06),0 0 28px rgba(70,176,255,.10)}
+.win::before,.win::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--glow);pointer-events:none}
+.win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--glow);font-weight:600;font-size:17px;margin-bottom:6px;text-shadow:0 0 12px rgba(70,176,255,.5)}
+.hd small{color:var(--dim);font-size:14px;font-weight:500;text-shadow:none}
+.sub{color:var(--dim);font-size:14px;margin-bottom:12px}
+.bar{height:8px;background:rgba(70,176,255,.12);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f7ae0,var(--glow));box-shadow:0 0 10px var(--glow);transition:width .4s}
+.bar.red i{background:linear-gradient(90deg,#b0152f,var(--red));box-shadow:0 0 10px var(--red)}
+button{font:600 15px 'Chakra Petch',sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:0 14px;cursor:pointer}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35;cursor:default;transform:none}
+button.pri{background:linear-gradient(180deg,#2a8cf0,#1766c4);border-color:#5bbcff;box-shadow:0 0 14px rgba(70,176,255,.35)}
+button.ghost{background:none}
+button.danger{border-color:#6b1d2a;background:rgba(255,61,90,.12);color:#ffb3bf}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:rgba(3,8,18,.8);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:8px 10px;width:100%}
+textarea{min-height:110px;resize:vertical;font-size:13px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+
+.hero .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:14px}
+.lv{text-align:center;line-height:1}
+.lv .num{display:block;font-size:72px;font-weight:700;color:#fff;text-shadow:0 0 18px var(--glow),0 0 42px rgba(70,176,255,.55)}
+.lv small{color:var(--glow);font-size:13px}
+.who p{color:var(--dim);font-size:14px;margin-top:6px}
+.rank{width:62px;height:70px;display:grid;place-items:center;font-size:34px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1f6fd1,#0b2f66);
+ clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 0 12px var(--glow)}
+.xpl{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:6px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.kv div{background:rgba(70,176,255,.07);border:1px solid rgba(70,176,255,.18);border-radius:5px;padding:8px;text-align:center}
+.kv b{display:block;font-size:24px;line-height:1.1}
+.kv span{font-size:12px;color:var(--dim)}
+.kv .hot{border-color:var(--glow);box-shadow:0 0 12px rgba(70,176,255,.35)}
+
+.row{padding:12px 0;border-top:1px solid rgba(70,176,255,.12)}
+.row:first-of-type{border-top:0}
+.rl{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rl span{color:var(--dim);white-space:nowrap}
+.row.ok .rl b::after{content:" ✓";color:var(--ok)}
+.btns{display:flex;gap:8px;margin-top:10px}
+.btns button{flex:1}
+.rew{margin-top:12px;font-size:14px;color:var(--glow)}
+.daily.clear{border-color:#2d7fb8}
+.pen{border-color:#7a1a2b;background:linear-gradient(180deg,rgba(70,10,22,.9),rgba(20,5,10,.94));box-shadow:0 0 28px rgba(255,61,90,.2)}
+.pen::before,.pen::after{border-color:var(--red)}
+.pen .hd{color:var(--red);text-shadow:0 0 12px rgba(255,61,90,.5)}
+
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(70,176,255,.12)}
+.stat:first-of-type{border-top:0}
+.stat .num{font-size:22px;font-weight:600}
+.dots{display:flex;gap:4px;margin-top:4px}
+.dots i{width:14px;height:4px;border-radius:2px;background:rgba(70,176,255,.18)}
+.dots i.on{background:var(--glow)}
+.stat button{padding:0}
+
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(70,176,255,.12)}
+.q:first-of-type{border-top:0}
+.q .meta{font-size:13px;color:var(--dim)}
+.tag{display:inline-block;font:600 12px 'Chakra Petch',sans-serif;padding:1px 7px;border-radius:3px;margin-right:6px;border:1px solid var(--line);color:var(--glow)}
+.tag.elite{border-color:#7c5cff;color:#b9a6ff}
+.tag.boss{border-color:var(--red);color:#ff98a8}
+.q.done{opacity:.5}
+.q .acts{display:flex;gap:6px}
+.q .acts .x{width:44px;padding:0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:420px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3>:last-child{grid-column:1/-1}}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ach div{border:1px solid rgba(70,176,255,.16);border-radius:5px;padding:10px;background:rgba(3,8,18,.5)}
+.ach div.on{border-color:var(--glow);box-shadow:0 0 12px rgba(70,176,255,.25);background:rgba(20,60,120,.35)}
+.ach b{display:block;font-family:'Chakra Petch',sans-serif;font-size:15px}
+.ach p{font-size:13px;color:var(--dim)}
+.ach small{display:block;font-size:12px;color:var(--glow);margin-top:4px}
+.ach div:not(.on) b{color:var(--dim)}
+.log li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid rgba(70,176,255,.08);font-size:14px}
+.log ul{list-style:none;margin:0;padding:0}
+.log time{color:var(--dim);font-size:13px}
+.log .bad{color:#ff98a8}.log .good{color:var(--ok)}
+
+.ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid rgba(70,176,255,.12)}
+.ed .w{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
+.ed .x{padding:0}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.note{font-size:14px;color:var(--dim)}
+.note b{color:var(--ink)}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(4,8,17,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 6px calc(env(safe-area-inset-bottom) + 4px)}
+nav a{display:grid;justify-items:center;gap:2px;padding:6px 0;color:var(--dim);text-decoration:none;font:500 12px 'Chakra Petch',sans-serif;min-height:50px}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav a.on{color:var(--glow);text-shadow:0 0 10px rgba(70,176,255,.6)}
+nav a.on svg{filter:drop-shadow(0 0 6px var(--glow))}
+
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;z-index:20;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{pointer-events:auto;width:min(440px,100%);background:rgba(8,20,44,.96);border:1px solid var(--glow);border-radius:5px;padding:10px 14px;box-shadow:0 0 22px rgba(70,176,255,.4);animation:tin .35s ease-out}
+.toast.bad{border-color:var(--red);box-shadow:0 0 22px rgba(255,61,90,.4)}
+.toast .t{font:600 13px 'Chakra Petch',sans-serif;color:var(--glow)}
+.toast.bad .t{color:var(--red)}
+.toast .m{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.toast button{min-height:36px;padding:0 10px;font-size:14px}
+@keyframes tin{from{opacity:0;transform:translateY(-12px) scaleY(.6)}to{opacity:1;transform:none}}
+
+#lvup{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(2,5,12,.86);padding:20px}
+#lvup[hidden]{display:none}
+.lvbox{width:min(380px,100%);text-align:center;padding:28px 20px}
+.lvbox .hd{justify-content:center;font-size:20px}
+.lvbox .num{display:block;font-size:110px;line-height:1;font-weight:700;color:#fff;text-shadow:0 0 24px var(--glow),0 0 60px rgba(70,176,255,.7);margin:10px 0}
+.lvbox p{color:var(--dim);margin-bottom:18px}
+.lvbox button{width:100%}
+#lvup:not([hidden]) .lvbox{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="toasts" aria-live="polite"></div>
+<main id="app"><section class="win"><div class="hd">Система</div><p class="sub">Загрузка…</p></section></main>
+<nav>
+ <a href="#status" data-v="status"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8.5 11.5L12 8l3.5 3.5"/></svg>Статус</a>
+ <a href="#quests" data-v="quests"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Квесты</a>
+ <a href="#records" data-v="records"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3"/></svg>Журнал</a>
+ <a href="#system" data-v="system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Система</a>
+</nav>
+<div id="lvup" hidden><div class="win lvbox"><div class="hd">Уровень повышен</div><b class="num" id="lvn">2</b><p id="lvt">+3 очка характеристик</p><button class="pri" data-act="lvclose">Принять</button></div></div>
+<script>
+{
+const KEY='sys.v1';
+const STATS={str:'Сила',agi:'Ловкость',vit:'Выносливость',int:'Интеллект',per:'Восприятие'};
+const DIFF={normal:['Обычный',20],elite:['Элитный',50],boss:['Босс',150]};
+const RANKS=[[70,'S'],[50,'A'],[35,'B'],[20,'C'],[10,'D'],[0,'E']];
+const PEN_GOAL=100;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const gapDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const need=l=>50+50*l;
+const rank=l=>RANKS.find(r=>l>=r[0])[1];
+const bar=(p,c='')=>`<div class="bar ${c}"><i style="width:${Math.max(0,Math.min(100,p*100)).toFixed(1)}%"></i></div>`;
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('');
+
+const ACH=[
+ ['wake','Пробуждение','Выполнить первый ежедневный квест','Пробуждённый',s=>s.n.daily>=1],
+ ['week','Семь дней','Серия из 7 дней','Упорный',s=>s.best>=7],
+ ['month','Тридцать дней','Серия из 30 дней','Неостановимый',s=>s.best>=30],
+ ['pen','Выживший','Пройти штрафную зону','Выживший',s=>s.n.pen>=1],
+ ['boss','Первый босс','Победить квест-босса','Убийца боссов',s=>s.n.boss>=1],
+ ['q50','Полсотни','Выполнить 50 квестов','Трудяга',s=>s.n.quests>=50],
+ ['lim','Предел превзойдён','Любая характеристика 30+','Сверхчеловек',s=>Object.values(s.st).some(v=>v>=30)],
+ ['rd','Ранг D','Достичь 10 уровня','Ранг D',s=>s.lvl>=10],
+ ['rc','Ранг C','Достичь 20 уровня','Ранг C',s=>s.lvl>=20],
+ ['rb','Ранг B','Достичь 35 уровня','Ранг B',s=>s.lvl>=35],
+ ['ra','Ранг A','Достичь 50 уровня','Ранг A',s=>s.lvl>=50],
+ ['rs','Ранг S','Достичь 70 уровня','Вершина',s=>s.lvl>=70]
+];
+
+const fresh=()=>({v:1,name:'Игрок',lvl:1,xp:0,pts:0,
+ st:{str:10,agi:10,vit:10,int:10,per:10},pr:{str:0,agi:0,vit:0,int:0,per:0},
+ streak:0,best:0,day:dkey(),
+ daily:[
+  {id:uid(),name:'Отжимания',goal:50,unit:'раз',step:10,stat:'str'},
+  {id:uid(),name:'Приседания',goal:50,unit:'раз',step:10,stat:'vit'},
+  {id:uid(),name:'Бег или ходьба',goal:3,unit:'км',step:1,stat:'agi'},
+  {id:uid(),name:'Чтение',goal:20,unit:'мин',step:5,stat:'int'}],
+ prog:{},dailyDone:false,penalty:null,
+ quests:[
+  {id:uid(),name:'Холодный душ',stat:'per',diff:'normal',rep:true,done:false},
+  {id:uid(),name:'Без телефона первый час после пробуждения',stat:'per',diff:'elite',rep:true,done:false},
+  {id:uid(),name:'Закрыть самую страшную задачу недели',stat:'int',diff:'boss',rep:false,done:false}],
+ log:[],ach:{},title:'',n:{daily:0,quests:0,boss:0,pen:0}});
+
+let s;
+try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!s||s.v!==1)s=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+
+/* ---------- toasts ---------- */
+const tbox=document.getElementById('toasts');
+function note(msg,kind='',undo){
+ const d=document.createElement('div');d.className='toast '+kind;
+ d.innerHTML=`<div class="t">Система</div><div class="m"><span></span></div>`;
+ d.querySelector('span').textContent=msg;
+ if(undo){const b=document.createElement('button');b.textContent='Отменить';b.onclick=()=>{undo();d.remove()};d.querySelector('.m').append(b)}
+ tbox.append(d);while(tbox.children.length>3)tbox.firstChild.remove();
+ setTimeout(()=>d.remove(),undo?5000:3200);
+}
+function addLog(x,k=''){s.log.unshift({t:Date.now(),x,k});if(s.log.length>200)s.log.length=200}
+
+/* ---------- mechanics ---------- */
+function rollover(){
+ const t=dkey();if(s.day===t)return false;
+ const missed=!s.dailyDone||gapDays(s.day,t)>1;
+ if(missed){
+  if(s.streak>0)addLog(`Серия прервана на ${s.streak} дн.`,'bad');
+  s.streak=0;
+  if(!s.penalty){s.penalty={goal:PEN_GOAL,prog:0};addLog('Ежедневный квест провален. Открыта штрафная зона','bad');setTimeout(()=>note('Ежедневный квест провален. Открыта штрафная зона.','bad'),300)}
+ }
+ s.prog={};s.dailyDone=false;s.day=t;
+ s.quests=s.quests.filter(q=>q.rep||!q.done);
+ s.quests.forEach(q=>q.done=false);
+ save();return true;
+}
+let lvQueue=0;
+function gain(x,why){
+ if(s.penalty)x=Math.ceil(x/2);
+ s.xp+=x;addLog(`+${x} опыта: ${why}`,'good');
+ let up=0;
+ while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;s.pts+=3;up++}
+ if(up){addLog(`Уровень ${s.lvl}`,'good');showLv(up)}
+}
+function practice(k){
+ s.pr[k]=(s.pr[k]||0)+1;
+ if(s.pr[k]%5===0){s.st[k]++;note(`${STATS[k]} +1: навык закрепился`);addLog(`${STATS[k]} +1 от практики`,'good')}
+}
+function checkAch(){
+ for(const [id,name,,title,ok] of ACH){
+  if(!s.ach[id]&&ok(s)){s.ach[id]=dkey();s.title=title;addLog(`Достижение «${name}»`,'good');note(`Достижение «${name}». Получен титул «${title}».`)}
+ }
+}
+function completeDaily(){
+ s.dailyDone=true;s.streak++;s.best=Math.max(s.best,s.streak);s.n.daily++;
+ const xp=100+Math.min(s.streak,10)*5;
+ note(`Ежедневный квест выполнен. Серия: ${s.streak} дн.`);
+ gain(xp,'ежедневный квест');
+}
+function showLv(up){
+ document.getElementById('lvn').textContent=s.lvl;
+ document.getElementById('lvt').textContent=`+${3*up} очка характеристик · ранг ${rank(s.lvl)}`;
+ document.getElementById('lvup').hidden=false;
+}
+function left(){
+ const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+ const sec=Math.max(0,Math.floor((m-n)/1000));
+ return `${Math.floor(sec/3600)}:${pad(Math.floor(sec/60)%60)}:${pad(sec%60)}`;
+}
+
+/* ---------- views ---------- */
+function vStatus(){
+ const n=need(s.lvl),power=Object.values(s.st).reduce((a,b)=>a+b,0);
+ let h=`<section class="win hero">
+ <div class="top"><div class="lv"><span class="num">${s.lvl}</span><small>уровень</small></div>
+ <div class="who"><h1>${esc(s.name)}</h1><p>${s.title?'Титул: '+esc(s.title):'Титула пока нет'}</p></div>
+ <div class="rank" title="Ранг">${rank(s.lvl)}</div></div>
+ <div class="xpl"><span>Опыт${s.penalty?' · штраф ×0,5':''}</span><span class="num">${s.xp} / ${n}</span></div>${bar(s.xp/n,s.penalty?'red':'')}
+ <div class="kv"><div><b class="num">${s.streak}</b><span>серия, дн.</span></div><div><b class="num">${power}</b><span>общая мощь</span></div><div class="${s.pts?'hot':''}"><b class="num">${s.pts}</b><span>свободных очков</span></div></div>
+ </section>`;
+ if(s.penalty){const p=s.penalty;h+=`<section class="win pen"><div class="hd"><span>Штрафная зона</span><small class="num">${p.prog}/${p.goal}</small></div>
+  <p class="sub">Вчерашний квест провален. Пока зона не пройдена, весь опыт уменьшен вдвое. Задание: ${p.goal} приседаний.</p>${bar(p.prog/p.goal,'red')}
+  <div class="btns"><button data-act="pinc">+10</button><button class="danger" data-act="pmax">Пройдено</button></div></section>`}
+ const rows=s.daily.map(q=>{const v=s.prog[q.id]||0,ok=v>=q.goal,lock=s.dailyDone;
+  return `<div class="row ${ok?'ok':''}"><div class="rl"><b>${esc(q.name)}</b><span class="num">${v} / ${q.goal} ${esc(q.unit)}</span></div>${bar(v/q.goal)}
+  <div class="btns"><button data-act="dec" data-id="${q.id}" aria-label="Убавить" ${lock||v<=0?'disabled':''}>−${q.step}</button><button data-act="inc" data-id="${q.id}" ${lock||ok?'disabled':''}>+${q.step}</button><button data-act="max" data-id="${q.id}" ${lock||ok?'disabled':''}>Всё</button></div></div>`}).join('');
+ h+=`<section class="win daily ${s.dailyDone?'clear':''}"><div class="hd"><span>Ежедневный квест</span><small class="num" id="clock">${left()}</small></div>
+ <p class="sub">${s.dailyDone?'Выполнено, награда получена. Новый квест в полночь.':'Выполни всё до полуночи. Провал откроет штрафную зону.'}</p>
+ ${rows||'<p class="empty">Добавь пункты во вкладке «Система».</p>'}
+ ${s.dailyDone?'':`<p class="rew">Награда: ${100+Math.min(s.streak+1,10)*5} опыта и +1 к серии</p>`}</section>`;
+ h+=`<section class="win"><div class="hd"><span>Характеристики</span><small>${s.pts?`Свободно: ${s.pts}`:'Каждые 5 практик = +1'}</small></div>`+
+ Object.entries(STATS).map(([k,name])=>{const pr=(s.pr[k]||0)%5;
+  return `<div class="stat"><div><b>${name}</b><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<pr?'on':''}"></i>`).join('')}</div></div><span class="num">${s.st[k]}</span><button data-act="alloc" data-k="${k}" aria-label="Добавить очко: ${name}" ${s.pts?'':'disabled'}>+</button></div>`}).join('')+`</section>`;
+ return h;
+}
+function qRow(q){const [dn,xp]=DIFF[q.diff];
+ return `<div class="q ${q.done?'done':''}"><div><b>${esc(q.name)}</b><div class="meta"><span class="tag ${q.diff}">${dn}</span>${STATS[q.stat]} · +${xp} опыта · ${q.rep?'каждый день':'один раз'}</div></div>
+ <div class="acts">${q.done?'<span class="meta">Выполнено</span>':`<button class="pri" data-act="qdo" data-id="${q.id}">Выполнить</button>`}<button class="ghost x" data-act="qdel" data-id="${q.id}" aria-label="Удалить квест">✕</button></div></div>`}
+function vQuests(){
+ const act=s.quests.filter(q=>!q.done),done=s.quests.filter(q=>q.done);
+ return `<form class="win" id="qf"><div class="hd"><span>Новый квест</span></div>
+ <label for="qn">Что нужно сделать</label><input id="qn" name="name" maxlength="80" placeholder="Например: 10 000 шагов" required autocomplete="off">
+ <div class="g3"><div><label for="qs">Характеристика</label><select id="qs" name="stat">${opts(STATS,'str')}</select></div>
+ <div><label for="qd">Сложность</label><select id="qd" name="diff">${opts(DIFF,'normal')}</select></div>
+ <div><label for="qr">Повтор</label><select id="qr" name="rep"><option value="1">Каждый день</option><option value="0">Один раз</option></select></div></div>
+ <button class="pri" style="width:100%">Добавить квест</button></form>
+ <section class="win"><div class="hd"><span>Активные квесты</span><small>${act.length}</small></div>${act.map(qRow).join('')||'<p class="empty">Пусто. Добавь квест выше.</p>'}</section>
+ ${done.length?`<section class="win"><div class="hd"><span>Выполнено сегодня</span><small>${done.length}</small></div>${done.map(qRow).join('')}</section>`:''}`;
+}
+function vRecords(){
+ const got=ACH.filter(a=>s.ach[a[0]]).length;
+ const fmt=t=>{const d=new Date(t);return dkey(d)===dkey()?pad(d.getHours())+':'+pad(d.getMinutes()):pad(d.getDate())+'.'+pad(d.getMonth()+1)};
+ return `<section class="win"><div class="hd"><span>Достижения</span><small>${got} из ${ACH.length}</small></div><div class="ach">${ACH.map(([id,n,d,t])=>`<div class="${s.ach[id]?'on':''}"><b>${n}</b><p>${d}</p><small>${s.ach[id]?'Титул «'+t+'»':'Закрыто'}</small></div>`).join('')}</div></section>
+ <section class="win"><div class="hd"><span>Рекорды</span></div><div class="kv"><div><b class="num">${s.best}</b><span>лучшая серия</span></div><div><b class="num">${s.n.daily}</b><span>ежедневных</span></div><div><b class="num">${s.n.quests}</b><span>квестов</span></div></div></section>
+ <section class="win log"><div class="hd"><span>Журнал системы</span></div><ul>${s.log.slice(0,80).map(l=>`<li><time>${fmt(l.t)}</time><span class="${l.k}">${esc(l.x)}</span></li>`).join('')||'<li><span class="empty">Записей пока нет.</span></li>'}</ul></section>`;
+}
+function vSystem(){
+ return `<section class="win"><div class="hd"><span>Игрок</span></div><label for="pn">Имя</label><input id="pn" data-f="pname" maxlength="30" value="${esc(s.name)}">
+ ${Object.values(s.ach).length?`<label for="pt" style="margin-top:10px">Титул</label><select id="pt" data-f="ptitle"><option value="">Без титула</option>${ACH.filter(a=>s.ach[a[0]]).map(a=>`<option${a[3]===s.title?' selected':''}>${esc(a[3])}</option>`).join('')}</select>`:''}</section>
+ <section class="win"><div class="hd"><span>Ежедневный квест</span><small>${s.daily.length} пунктов</small></div>
+ <p class="sub">Название, цель, единицы, шаг кнопки и характеристика, которую качает пункт.</p>
+ ${s.daily.map(q=>`<div class="ed" data-id="${q.id}"><input data-f="name" value="${esc(q.name)}" aria-label="Название" maxlength="40"><input data-f="goal" type="number" min="1" inputmode="numeric" value="${q.goal}" aria-label="Цель"><input data-f="unit" value="${esc(q.unit)}" aria-label="Единицы" maxlength="10">
+  <div class="w"><select data-f="stat" aria-label="Характеристика">${opts(STATS,q.stat)}</select><input data-f="step" type="number" min="1" inputmode="numeric" value="${q.step}" aria-label="Шаг"><button class="ghost x" data-act="ddel" data-id="${q.id}" aria-label="Удалить пункт">✕</button></div></div>`).join('')}
+ <button style="width:100%;margin-top:8px" data-act="dadd">Добавить пункт</button></section>
+ <section class="win"><div class="hd"><span>Установка на iPhone</span></div><p class="note">Открой эту страницу в <b>Safari</b>, нажми <b>Поделиться</b>, затем <b>На экран «Домой»</b>. Приложение откроется во весь экран и будет работать без интернета. Прогресс хранится только на этом телефоне, поэтому иногда делай резервную копию.</p></section>
+ <section class="win"><div class="hd"><span>Резервная копия</span></div>
+ <div class="stack"><button data-act="exp">Скопировать сохранение</button></div>
+ <label for="io" style="margin-top:12px">Вставь сюда сохранение, чтобы загрузить его</label><textarea id="io" spellcheck="false"></textarea>
+ <div class="stack"><button data-act="imp">Загрузить</button></div></section>
+ <section class="win"><div class="hd"><span>Сброс</span></div><p class="sub">Удалит уровень, характеристики, квесты и журнал.</p>
+ <div class="stack" id="rs"><button class="danger" data-act="reset">Начать заново</button></div></section>`;
+}
+
+/* ---------- render ---------- */
+const app=document.getElementById('app');
+const VIEWS={status:vStatus,quests:vQuests,records:vRecords,system:vSystem};
+const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'status'};
+function render(){
+ rollover();checkAch();save();
+ const v=cur();app.innerHTML=VIEWS[v]();
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const id=b.dataset.id,act=b.dataset.act;
+ if(act==='lvclose'){document.getElementById('lvup').hidden=true;return}
+ if(act==='inc'||act==='dec'||act==='max'){
+  if(s.dailyDone)return;const q=s.daily.find(x=>x.id===id);if(!q)return;
+  const was=s.prog[q.id]||0;
+  const v=act==='max'?q.goal:Math.max(0,Math.min(q.goal,was+(act==='inc'?q.step:-q.step)));
+  s.prog[q.id]=v;
+  if(was<q.goal&&v>=q.goal)practice(q.stat);
+  if(s.daily.length&&s.daily.every(x=>(s.prog[x.id]||0)>=x.goal))completeDaily();
+ }
+ else if(act==='pinc'||act==='pmax'){
+  const p=s.penalty;if(!p)return;p.prog=act==='pmax'?p.goal:Math.min(p.goal,p.prog+10);
+  if(p.prog>=p.goal){s.penalty=null;s.n.pen++;practice('vit');note('Штрафная зона пройдена. Штраф снят.');addLog('Штрафная зона пройдена','good');gain(30,'штрафная зона')}
+ }
+ else if(act==='alloc'){if(s.pts>0){s.pts--;s.st[b.dataset.k]++}}
+ else if(act==='qdo'){
+  const q=s.quests.find(x=>x.id===id);if(!q||q.done)return;
+  q.done=true;s.n.quests++;if(q.diff==='boss'){s.n.boss++;note(`Босс повержен: ${q.name}`)}
+  practice(q.stat);gain(DIFF[q.diff][1],q.name);
+ }
+ else if(act==='qdel'){
+  const i=s.quests.findIndex(x=>x.id===id);if(i<0)return;const [q]=s.quests.splice(i,1);
+  note(`Квест удалён: ${q.name}`,'',()=>{s.quests.splice(i,0,q);render()});
+ }
+ else if(act==='dadd'){s.daily.push({id:uid(),name:'Новый пункт',goal:10,unit:'раз',step:5,stat:'str'})}
+ else if(act==='ddel'){
+  const i=s.daily.findIndex(x=>x.id===id);if(i<0)return;const [q]=s.daily.splice(i,1);
+  note(`Пункт удалён: ${q.name}`,'',()=>{s.daily.splice(i,0,q);render()});
+ }
+ else if(act==='exp'){
+  const txt=JSON.stringify(s);const io=document.getElementById('io');io.value=txt;
+  try{navigator.clipboard.writeText(txt).then(()=>note('Сохранение скопировано. Сохрани его в заметках.'),()=>note('Скопируй текст из поля ниже вручную.'))}catch(err){note('Скопируй текст из поля ниже вручную.')}
+  return;
+ }
+ else if(act==='imp'){
+  try{const d=JSON.parse(document.getElementById('io').value);if(!d||d.v!==1||!d.st)throw 0;s=d;note('Сохранение загружено.')}catch(err){note('Не получилось прочитать сохранение.','bad');return}
+ }
+ else if(act==='reset'){
+  document.getElementById('rs').innerHTML='<p class="sub" style="width:100%">Точно? Это нельзя отменить.</p><button class="danger" data-act="reset2">Да, стереть всё</button><button data-act="reset0">Отмена</button>';return;
+ }
+ else if(act==='reset2'){s=fresh();note('Система перезапущена. Добро пожаловать, игрок.');location.hash='#status'}
+ else if(act==='reset0'){}
+ save();render();
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='qf')return;e.preventDefault();
+ const f=new FormData(e.target),name=String(f.get('name')||'').trim();if(!name)return;
+ s.quests.unshift({id:uid(),name,stat:f.get('stat'),diff:f.get('diff'),rep:f.get('rep')==='1',done:false});
+ note(`Получен новый квест: ${name}`);save();render();
+});
+document.addEventListener('change',e=>{
+ const el=e.target,f=el.dataset.f;if(!f)return;
+ if(f==='pname'){s.name=el.value.trim()||'Игрок'}
+ else if(f==='ptitle'){s.title=el.value}
+ else{const q=s.daily.find(x=>x.id===el.closest('.ed')?.dataset.id);if(!q)return;
+  if(f==='goal'||f==='step'){q[f]=Math.max(1,Math.round(+el.value||1));el.value=q[f]}
+  else if(f==='name'||f==='unit'){q[f]=el.value.trim()||q[f]}
+  else q[f]=el.value}
+ save();
+});
+setInterval(()=>{
+ if(s.day!==dkey()){render();return}
+ const c=document.getElementById('clock');if(c)c.textContent=left();
+},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&s.day!==dkey())render()});
+
+render();
+try{if(!localStorage.getItem('sys.seen')){localStorage.setItem('sys.seen','1');setTimeout(()=>note('Ты выбран игроком. Выполняй ежедневный квест, чтобы расти.'),400)}}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
