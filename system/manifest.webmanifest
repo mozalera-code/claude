@@ -1,14 +1,14 @@
 {
   "name": "Система",
   "short_name": "Система",
-  "description": "Прокачка себя: уровни, характеристики, ежедневные квесты.",
+  "description": "Путь культивации: уровни, царства и ежедневные квесты, которые растут вместе с тобой.",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#05070d",
-  "theme_color": "#05070d",
+  "background_color": "#f3efe6",
+  "theme_color": "#f3efe6",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},

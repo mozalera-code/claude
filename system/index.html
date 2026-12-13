@@ -4,334 +4,422 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Система</title>
-<meta name="claude:search" content="Приложение для прокачки себя в реальной жизни в стиле RPG-системы: уровни, опыт, ранги от E до S, характеристики, ежедневный квест со штрафной зоной за пропуск, свои квесты разной сложности и достижения с титулами. Тёмный интерфейс со светящимися синими голографическими окнами. Похоже на трекер привычек, геймифицированный как ролевая игра.">
-<meta name="theme-color" content="#05070d">
+<meta name="claude:search" content="Трекер прокачки себя в стиле древнекитайской культивации: уровни, царства от Смертной до Бессмертия, ежедневный квест из упражнений, которые постепенно усложняются, ленивый день с минимумом и демон лени за пропуск. Рисовая бумага, тушь, горы в дымке и красные печати с иероглифами. Похоже на геймифицированный трекер привычек и тренировок для новичков.">
+<meta name="theme-color" content="#f3efe6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Система">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kurale&family=Ma+Shan+Zheng&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#05070d;--line:#1d3b6b;--glow:#46b0ff;--soft:rgba(70,176,255,.14);--ink:#e9f2ff;--dim:#8ea3c4;--red:#ff3d5a;--ok:#7fe0ff}
+:root{color-scheme:light;--paper:#f3efe6;--card:#fbf9f4;--ink:#1d1b18;--dim:#6b665c;--line:rgba(29,27,24,.15);--red:#c43a26;--jade:#2e7d69}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
- background-image:radial-gradient(120% 55% at 50% -8%,#123468 0,rgba(5,7,13,0) 62%),linear-gradient(rgba(70,176,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(70,176,255,.045) 1px,transparent 1px);
- background-size:auto,28px 28px,28px 28px;background-attachment:fixed}
-main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 100px)}
-h1,h2,.num,.hd,button,.rank{font-family:'Chakra Petch',Inter,sans-serif}
-h1{font-size:30px;line-height:1.05;margin:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.75' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 104px)}
+h1,h2,h3,.num,button,.k{font-family:Kurale,Georgia,serif}
+.han{font-family:'Ma Shan Zheng','Kaiti SC','STKaiti',serif}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:400}
+h2{font-size:21px;font-weight:400;margin:0;line-height:1.2}
+h3{font-size:18px;font-weight:400;margin:0}
 p{margin:0}
-.win{position:relative;background:linear-gradient(180deg,rgba(13,30,62,.88),rgba(7,13,27,.92));border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px;
- box-shadow:inset 0 0 0 1px rgba(70,176,255,.06),0 0 28px rgba(70,176,255,.10)}
-.win::before,.win::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--glow);pointer-events:none}
-.win::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
-.win::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
-.hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;color:var(--glow);font-weight:600;font-size:17px;margin-bottom:6px;text-shadow:0 0 12px rgba(70,176,255,.5)}
-.hd small{color:var(--dim);font-size:14px;font-weight:500;text-shadow:none}
-.sub{color:var(--dim);font-size:14px;margin-bottom:12px}
-.bar{height:8px;background:rgba(70,176,255,.12);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#1f7ae0,var(--glow));box-shadow:0 0 10px var(--glow);transition:width .4s}
-.bar.red i{background:linear-gradient(90deg,#b0152f,var(--red));box-shadow:0 0 10px var(--red)}
-button{font:600 15px 'Chakra Petch',sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:0 14px;cursor:pointer}
+.win{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:14px;box-shadow:0 10px 24px -18px rgba(70,45,10,.45)}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.hd h2{flex:1}
+.hd small{color:var(--dim);font-size:14px}
+.seal{flex:none;width:32px;height:32px;display:grid;place-items:center;background:var(--red);color:#fbf9f4;border-radius:3px;font:22px/1 'Ma Shan Zheng',serif;box-shadow:inset 0 0 0 2px rgba(251,249,244,.35)}
+.sub{color:var(--dim);font-size:15px;margin-bottom:12px}
+.bar{height:6px;background:rgba(29,27,24,.09);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .5s}
+.bar.red i{background:var(--red)}
+button{font-size:16px;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.35;cursor:default;transform:none}
-button.pri{background:linear-gradient(180deg,#2a8cf0,#1766c4);border-color:#5bbcff;box-shadow:0 0 14px rgba(70,176,255,.35)}
-button.ghost{background:none}
-button.danger{border-color:#6b1d2a;background:rgba(255,61,90,.12);color:#ffb3bf}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
-input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:rgba(3,8,18,.8);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:8px 10px;width:100%}
-textarea{min-height:110px;resize:vertical;font-size:13px}
-label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+button.pri{background:var(--ink);color:var(--card)}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{border-color:transparent}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 10px;width:100%}
+textarea{min-height:100px;font-size:13px;resize:vertical}
+label{display:block;font-size:13px;color:var(--dim);margin:0 0 4px}
 
-.hero .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:14px}
-.lv{text-align:center;line-height:1}
-.lv .num{display:block;font-size:72px;font-weight:700;color:#fff;text-shadow:0 0 18px var(--glow),0 0 42px rgba(70,176,255,.55)}
-.lv small{color:var(--glow);font-size:13px}
-.who p{color:var(--dim);font-size:14px;margin-top:6px}
-.rank{width:62px;height:70px;display:grid;place-items:center;font-size:34px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1f6fd1,#0b2f66);
- clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 0 12px var(--glow)}
+.hero{padding:0;overflow:hidden}
+.mtn{display:block;width:100%;height:150px}
+.hin{padding:0 16px 16px;margin-top:-34px;position:relative}
+.ht{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-bottom:14px}
+.ht small{font-size:13px;color:var(--dim)}
+.ht p{color:var(--dim);font-size:14px;margin-top:4px}
+.lvs{width:84px;height:84px;background:var(--red);color:#fff;border-radius:6px;display:grid;place-content:center;text-align:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),0 6px 16px -6px rgba(196,58,38,.6);transform:rotate(-3deg)}
+.lvs b{font:400 40px/1 Kurale,serif}
+.lvs small{font-size:11px;color:#ffe3dc}
 .xpl{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:6px}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-.kv div{background:rgba(70,176,255,.07);border:1px solid rgba(70,176,255,.18);border-radius:5px;padding:8px;text-align:center}
-.kv b{display:block;font-size:24px;line-height:1.1}
+.kv div{border-top:1.5px solid var(--ink);padding-top:6px}
+.kv b{display:block;font:400 26px/1.1 Kurale,serif}
 .kv span{font-size:12px;color:var(--dim)}
-.kv .hot{border-color:var(--glow);box-shadow:0 0 12px rgba(70,176,255,.35)}
+.kv .hot b{color:var(--red)}
 
-.row{padding:12px 0;border-top:1px solid rgba(70,176,255,.12)}
-.row:first-of-type{border-top:0}
-.rl{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
-.rl span{color:var(--dim);white-space:nowrap}
-.row.ok .rl b::after{content:" ✓";color:var(--ok)}
-.btns{display:flex;gap:8px;margin-top:10px}
-.btns button{flex:1}
-.rew{margin-top:12px;font-size:14px;color:var(--glow)}
-.daily.clear{border-color:#2d7fb8}
-.pen{border-color:#7a1a2b;background:linear-gradient(180deg,rgba(70,10,22,.9),rgba(20,5,10,.94));box-shadow:0 0 28px rgba(255,61,90,.2)}
-.pen::before,.pen::after{border-color:var(--red)}
-.pen .hd{color:var(--red);text-shadow:0 0 12px rgba(255,61,90,.5)}
+.say{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--ink);color:#efe9dc;border:0}
+.say .seal{width:40px;height:40px;font-size:28px}
+.say p{font:17px/1.45 Kurale,serif}
+.say small{display:block;color:#a9a294;font-size:13px;margin-top:4px;font-family:Inter,sans-serif}
 
-.stat{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(70,176,255,.12)}
+.it{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;min-height:68px;font-family:Inter,sans-serif}
+.it:first-of-type{border-top:0}
+.it .chk{width:44px;height:44px;border:1.5px dashed rgba(29,27,24,.45);border-radius:50%;display:grid;place-items:center;font:26px/1 'Ma Shan Zheng',serif;color:transparent}
+.it.on .chk{border:0;border-radius:4px;background:var(--red);color:#fff;animation:stamp .35s ease-out}
+.it b{display:block;font:400 18px/1.2 Kurale,serif}
+.it small{color:var(--dim);font-size:13px}
+.it .gl{font:400 26px/1 Kurale,serif;text-align:right}
+.it .gl i{display:block;font:normal 12px Inter,sans-serif;color:var(--dim)}
+.it.on b,.it.on .gl{opacity:.45}
+.it:disabled{opacity:1}
+@keyframes stamp{0%{transform:scale(1.8) rotate(-12deg);opacity:0}70%{transform:scale(.92) rotate(2deg);opacity:1}100%{transform:none}}
+.done-st{position:absolute;right:14px;top:10px;width:64px;height:64px;border:3px solid var(--red);color:var(--red);border-radius:6px;display:grid;place-items:center;font:30px/1 'Ma Shan Zheng',serif;transform:rotate(12deg);opacity:.85;animation:stamp .5s ease-out;pointer-events:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rew{font-size:14px;color:var(--jade);flex:1 1 200px}
+.lazyon{background:#efe7d6;border-radius:4px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.tal{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.tal i{width:10px;height:16px;border-radius:2px;background:#e8b6a9}
+.tal i.on{background:var(--red)}
+
+.demon{background:#2a1714;color:#f4e2dc;border-color:#5e221a}
+.demon .sub{color:#d3b3aa}
+.demon h2{color:#ff9d8a}
+
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .stat:first-of-type{border-top:0}
-.stat .num{font-size:22px;font-weight:600}
+.stat .num{font-size:24px}
 .dots{display:flex;gap:4px;margin-top:4px}
-.dots i{width:14px;height:4px;border-radius:2px;background:rgba(70,176,255,.18)}
-.dots i.on{background:var(--glow)}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(29,27,24,.35)}
+.dots i.on{background:var(--jade);border-color:var(--jade)}
 .stat button{padding:0}
 
-.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(70,176,255,.12)}
+.path.off{opacity:.55}
+.path .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.path .big{font:400 30px/1 Kurale,serif}
+.path .big i{font:normal 13px Inter,sans-serif;color:var(--dim);margin-left:4px}
+.path p{color:var(--dim);font-size:14px;margin-top:6px}
+.lad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+.lad span{font-size:12px;text-align:center;padding:6px 2px;border:1px solid var(--line);border-radius:3px;color:var(--dim)}
+.lad .past{background:#e6eee9;color:var(--jade);border-color:transparent}
+.lad .now{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .q:first-of-type{border-top:0}
+.q b{font:400 17px/1.25 Kurale,serif}
 .q .meta{font-size:13px;color:var(--dim)}
-.tag{display:inline-block;font:600 12px 'Chakra Petch',sans-serif;padding:1px 7px;border-radius:3px;margin-right:6px;border:1px solid var(--line);color:var(--glow)}
-.tag.elite{border-color:#7c5cff;color:#b9a6ff}
-.tag.boss{border-color:var(--red);color:#ff98a8}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;margin-right:6px;border:1px solid var(--line)}
+.tag.elite{border-color:var(--jade);color:var(--jade)}
+.tag.boss{border-color:var(--red);color:var(--red)}
 .q.done{opacity:.5}
-.q .acts{display:flex;gap:6px}
-.q .acts .x{width:44px;padding:0}
+.q .acts{display:flex;gap:6px;align-items:center}
+.q .x{width:44px;padding:0}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 @media(max-width:420px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3>:last-child{grid-column:1/-1}}
-.empty{color:var(--dim);font-size:14px;padding:6px 0}
+.empty{color:var(--dim);font-size:14px}
 
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.ach div{border:1px solid rgba(70,176,255,.16);border-radius:5px;padding:10px;background:rgba(3,8,18,.5)}
-.ach div.on{border-color:var(--glow);box-shadow:0 0 12px rgba(70,176,255,.25);background:rgba(20,60,120,.35)}
-.ach b{display:block;font-family:'Chakra Petch',sans-serif;font-size:15px}
-.ach p{font-size:13px;color:var(--dim)}
-.ach small{display:block;font-size:12px;color:var(--glow);margin-top:4px}
-.ach div:not(.on) b{color:var(--dim)}
-.log li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid rgba(70,176,255,.08);font-size:14px}
+.ach div{border:1px dashed var(--line);border-radius:4px;padding:10px;color:var(--dim)}
+.ach div.on{border:1px solid var(--red);color:var(--ink);background:#fff}
+.ach b{display:block;font:400 16px Kurale,serif}
+.ach p{font-size:13px}
+.ach small{display:block;font-size:12px;color:var(--red);margin-top:4px}
 .log ul{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .log time{color:var(--dim);font-size:13px}
-.log .bad{color:#ff98a8}.log .good{color:var(--ok)}
-
-.ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid rgba(70,176,255,.12)}
-.ed .w{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
-.ed .x{padding:0}
+.log .bad{color:var(--red)}.log .good{color:var(--jade)}
 .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.note{font-size:14px;color:var(--dim)}
-.note b{color:var(--ink)}
+.note{font-size:15px;color:var(--dim)}.note b{color:var(--ink)}
 
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(4,8,17,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 6px calc(env(safe-area-inset-bottom) + 4px)}
-nav a{display:grid;justify-items:center;gap:2px;padding:6px 0;color:var(--dim);text-decoration:none;font:500 12px 'Chakra Petch',sans-serif;min-height:50px}
-nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
-nav a.on{color:var(--glow);text-shadow:0 0 10px rgba(70,176,255,.6)}
-nav a.on svg{filter:drop-shadow(0 0 6px var(--glow))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(243,239,230,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:2px 4px calc(env(safe-area-inset-bottom) + 2px)}
+nav a{display:grid;justify-items:center;padding:6px 0;color:var(--dim);text-decoration:none;font-size:11px;min-height:54px}
+nav a .han{font-size:26px;line-height:1.1}
+nav a.on{color:var(--red)}
 
 #toasts{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;z-index:20;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 14px}
-.toast{pointer-events:auto;width:min(440px,100%);background:rgba(8,20,44,.96);border:1px solid var(--glow);border-radius:5px;padding:10px 14px;box-shadow:0 0 22px rgba(70,176,255,.4);animation:tin .35s ease-out}
-.toast.bad{border-color:var(--red);box-shadow:0 0 22px rgba(255,61,90,.4)}
-.toast .t{font:600 13px 'Chakra Petch',sans-serif;color:var(--glow)}
-.toast.bad .t{color:var(--red)}
-.toast .m{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+.toast{pointer-events:auto;width:min(440px,100%);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:4px;padding:10px 12px;box-shadow:0 12px 30px -12px rgba(50,30,10,.45);animation:unroll .4s ease-out;font-size:15px}
+.toast .seal{width:28px;height:28px;font-size:19px}
 .toast button{min-height:36px;padding:0 10px;font-size:14px}
-@keyframes tin{from{opacity:0;transform:translateY(-12px) scaleY(.6)}to{opacity:1;transform:none}}
+@keyframes unroll{from{opacity:0;clip-path:inset(0 50% 0 50%)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.fx{position:fixed;z-index:25;pointer-events:none;font:400 22px Kurale,serif;color:var(--red);animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-46px);opacity:0}}
 
-#lvup{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(2,5,12,.86);padding:20px}
+#lvup{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(22,19,16,.9);padding:20px;color:#efe9dc;text-align:center}
 #lvup[hidden]{display:none}
-.lvbox{width:min(380px,100%);text-align:center;padding:28px 20px}
-.lvbox .hd{justify-content:center;font-size:20px}
-.lvbox .num{display:block;font-size:110px;line-height:1;font-weight:700;color:#fff;text-shadow:0 0 24px var(--glow),0 0 60px rgba(70,176,255,.7);margin:10px 0}
-.lvbox p{color:var(--dim);margin-bottom:18px}
-.lvbox button{width:100%}
-#lvup:not([hidden]) .lvbox{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lvb{width:min(360px,100%)}
+.enso{position:relative;width:220px;height:220px;margin:0 auto 10px}
+.enso svg{position:absolute;inset:0}
+.enso circle{fill:none;stroke:#efe9dc;stroke-width:9;stroke-linecap:round;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1s .1s ease-out forwards}
+.enso b{position:absolute;inset:0;display:grid;place-items:center;font:400 84px/1 Kurale,serif}
+@keyframes draw{to{stroke-dashoffset:60}}
+.lvb h2{font-size:26px;color:#fff}
+.lvb p{color:#bdb5a6;margin:8px 0 20px}
+.lvb .seal{margin:0 auto 12px;width:56px;height:56px;font-size:38px;animation:stamp .5s .8s both}
+.lvb button{width:100%;border-color:#efe9dc;color:#efe9dc}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.enso circle{stroke-dashoffset:60}}
 </style>
 </head>
 <body>
 <div id="toasts" aria-live="polite"></div>
-<main id="app"><section class="win"><div class="hd">Система</div><p class="sub">Загрузка…</p></section></main>
+<main id="app"><section class="win"><h2>Система</h2><p class="sub">Разворачиваю свиток…</p></section></main>
 <nav>
- <a href="#status" data-v="status"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 8v8M8.5 11.5L12 8l3.5 3.5"/></svg>Статус</a>
- <a href="#quests" data-v="quests"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Квесты</a>
- <a href="#records" data-v="records"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M12 14v4M8 20h8M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3"/></svg>Журнал</a>
- <a href="#system" data-v="system"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Система</a>
+ <a href="#status" data-v="status"><span class="han">我</span>Статус</a>
+ <a href="#quests" data-v="quests"><span class="han">令</span>Квесты</a>
+ <a href="#paths" data-v="paths"><span class="han">道</span>Пути</a>
+ <a href="#records" data-v="records"><span class="han">卷</span>Журнал</a>
+ <a href="#system" data-v="system"><span class="han">阵</span>Система</a>
 </nav>
-<div id="lvup" hidden><div class="win lvbox"><div class="hd">Уровень повышен</div><b class="num" id="lvn">2</b><p id="lvt">+3 очка характеристик</p><button class="pri" data-act="lvclose">Принять</button></div></div>
+<div id="lvup" hidden><div class="lvb"><div class="seal" id="lvh">炼</div><div class="enso"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" transform="rotate(-70 110 110)"/></svg><b id="lvn">2</b></div><h2 id="lvt">Уровень повышен</h2><p id="lvp">+3 очка характеристик</p><button data-act="lvclose">Продолжить путь</button></div></div>
 <script>
 {
-const KEY='sys.v1';
-const STATS={str:'Сила',agi:'Ловкость',vit:'Выносливость',int:'Интеллект',per:'Восприятие'};
-const DIFF={normal:['Обычный',20],elite:['Элитный',50],boss:['Босс',150]};
-const RANKS=[[70,'S'],[50,'A'],[35,'B'],[20,'C'],[10,'D'],[0,'E']];
-const PEN_GOAL=100;
+const KEY='sys.v2',OLD='sys.v1';
+const STATS={body:'Тело',qi:'Ци',flex:'Гибкость',spirit:'Дух',mind:'Разум'};
+const DIFF={normal:['Обычный',20],elite:['Сложный',50],boss:['Испытание',150]};
+const REALMS=[[1,'Смертная','凡',''],[5,'Закалка тела','炼','Закалённая'],[10,'Сбор Ци','气','Собирающая Ци'],[20,'Основание','基','Заложившая основу'],[35,'Золотое ядро','丹','Носительница ядра'],[50,'Зарождение души','婴','Пробуждённая душа'],[70,'Бессмертие','仙','Бессмертная']];
+const realm=l=>REALMS.filter(r=>l>=r[0]).pop();
 const pad=n=>String(n).padStart(2,'0');
 const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const gapDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const wkey=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dkey(d)};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=l=>50+50*l;
-const rank=l=>RANKS.find(r=>l>=r[0])[1];
 const bar=(p,c='')=>`<div class="bar ${c}"><i style="width:${Math.max(0,Math.min(100,p*100)).toFixed(1)}%"></i></div>`;
 const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('');
+const LAZY_MAX=2;
 
+/* ---------- пути: постепенный рост ---------- */
+const lin=(name,unit,a,inc,max)=>st=>({name,unit,goal:Math.min(max,a+inc*st)});
+const PU=[['Отжимания от стены',5,20,3,'от стены'],['Отжимания от стола',5,15,2,'от стола'],['Отжимания с колен',4,14,2,'с колен'],['Отжимания',3,40,1,'классика']];
+const pushAt=st=>{for(let i=0;i<PU.length;i++){const [name,a,m,inc]=PU[i],k=Math.floor((m-a)/inc)+1;if(st<k||i===PU.length-1)return{name,unit:'раз',goal:Math.min(m,a+inc*st),stage:i};st-=k}};
+const TRACKS=[
+ {id:'sq',stat:'body',lv:1,at:lin('Приседания','раз',5,2,60),tip:'Медленно, пятки не отрываются от пола.'},
+ {id:'pu',stat:'body',lv:1,at:pushAt,tip:'Четыре техники: от стены, от стола, с колен, классика. Переход происходит сам.'},
+ {id:'wk',stat:'qi',lv:1,at:lin('Прогулка','мин',10,5,45),tip:'Можно по дому, по магазину, с подкастом. Главное, двигаться.'},
+ {id:'fl',stat:'flex',lv:3,at:lin('Растяжка','мин',2,1,12),tip:'Наклоны, шея, плечи, бабочка. Без боли.'},
+ {id:'pl',stat:'spirit',lv:6,at:lin('Планка','сек',10,5,120),tip:'Можно с колен. Дыши ровно, смотри в пол.'}
+];
+const TR=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
+const unlocked=l=>TRACKS.filter(t=>l>=t.lv).map(t=>t.id);
+
+/* ---------- голос наставника ---------- */
+const SAY={
+ start:['Даже путь в тысячу ли начинается с одного приседания.','Пять минут. Небеса не просят большего. Пока.','Система видит тебя. И твою лень тоже.','Бессмертные тоже когда-то не могли отжаться от стены.','Сегодня стань чуть сильнее, чем вчера. Этого достаточно.','Лень сильна, но она не умеет считать до десяти. А ты умеешь.','Не думай. Встань и сделай первый пункт. Остальное придёт.'],
+ half:['Ци уже течёт. Не останавливайся у ворот.','Половина пути. Демон лени нервничает.','Хорошо идёшь. Тело запоминает каждый шаг.'],
+ done:['Квест выполнен. Небеса одобрительно кивают.','Твой меридиан лени дал трещину.','Завтра будет чуть тяжелее. Так растут мастера.','Сегодня ты победила. Отдыхай без чувства вины.'],
+ lazy:['Ленивый день принят. Мастер не тот, кто не падает, а тот, кто не бросает.','Минимум тоже путь. Серия жива.'],
+ demon:['Вчера демон лени победил. Сегодня твой реванш.','Демон шепчет «завтра». Ответь ему полным квестом.'],
+ night:['Скоро полночь. Демон лени уже точит когти.','Время ещё есть. Пять минут, и день спасён.'],
+ streak:{3:'Три дня подряд. Ци начинает собираться.',7:'Семь рассветов! Тело уже помнит путь.',14:'Две недели. Ученики секты шепчутся о тебе.',21:'Двадцать один день. Говорят, так рождаются привычки.',30:'Луна без пропусков. Это уже не мотивация, это характер.'}
+};
 const ACH=[
- ['wake','Пробуждение','Выполнить первый ежедневный квест','Пробуждённый',s=>s.n.daily>=1],
- ['week','Семь дней','Серия из 7 дней','Упорный',s=>s.best>=7],
- ['month','Тридцать дней','Серия из 30 дней','Неостановимый',s=>s.best>=30],
- ['pen','Выживший','Пройти штрафную зону','Выживший',s=>s.n.pen>=1],
- ['boss','Первый босс','Победить квест-босса','Убийца боссов',s=>s.n.boss>=1],
- ['q50','Полсотни','Выполнить 50 квестов','Трудяга',s=>s.n.quests>=50],
- ['lim','Предел превзойдён','Любая характеристика 30+','Сверхчеловек',s=>Object.values(s.st).some(v=>v>=30)],
- ['rd','Ранг D','Достичь 10 уровня','Ранг D',s=>s.lvl>=10],
- ['rc','Ранг C','Достичь 20 уровня','Ранг C',s=>s.lvl>=20],
- ['rb','Ранг B','Достичь 35 уровня','Ранг B',s=>s.lvl>=35],
- ['ra','Ранг A','Достичь 50 уровня','Ранг A',s=>s.lvl>=50],
- ['rs','Ранг S','Достичь 70 уровня','Вершина',s=>s.lvl>=70]
+ ['wake','Первый шаг','Выполнить первый ежедневный квест','Ученица внешнего круга',s=>s.n.daily>=1],
+ ['s3','Искра Ци','Серия из 3 дней','Искра',s=>s.best>=3],
+ ['s7','Семь рассветов','Серия из 7 дней','Ученица внутреннего круга',s=>s.best>=7],
+ ['s30','Луна без пропусков','Серия из 30 дней','Личная ученица мастера',s=>s.best>=30],
+ ['lazy','Мудрость лени','Сохранить серию ленивым днём','Хитрая лиса',s=>s.n.lazy>=1],
+ ['demon','Изгнание демона','Победить демона лени','Победившая демона',s=>s.n.pen>=1],
+ ['grow','Первый рост','Любой путь дошёл до 5-й ступени','Неутомимая',s=>TRACKS.some(t=>step(t.id)>=4)],
+ ['wall','Прощай, стена','Перейти к отжиманиям от стола','Покорившая стену',s=>pushAt(step('pu')).stage>=1],
+ ['iron','Железные ладони','Дойти до классических отжиманий','Железные ладони',s=>pushAt(step('pu')).stage>=3],
+ ['q30','Тридцать дел','Выполнить 30 квестов-привычек','Трудолюбивая',s=>s.n.quests>=30],
+ ...REALMS.slice(1).map(([l,n,,t],i)=>['r'+i,n,`Достичь ${l} уровня`,t,s=>s.lvl>=l])
 ];
 
-const fresh=()=>({v:1,name:'Игрок',lvl:1,xp:0,pts:0,
- st:{str:10,agi:10,vit:10,int:10,per:10},pr:{str:0,agi:0,vit:0,int:0,per:0},
- streak:0,best:0,day:dkey(),
- daily:[
-  {id:uid(),name:'Отжимания',goal:50,unit:'раз',step:10,stat:'str'},
-  {id:uid(),name:'Приседания',goal:50,unit:'раз',step:10,stat:'vit'},
-  {id:uid(),name:'Бег или ходьба',goal:3,unit:'км',step:1,stat:'agi'},
-  {id:uid(),name:'Чтение',goal:20,unit:'мин',step:5,stat:'int'}],
- prog:{},dailyDone:false,penalty:null,
+const fresh=()=>({v:2,name:'Ученица',lvl:1,xp:0,pts:0,
+ st:{body:10,qi:10,flex:10,spirit:10,mind:10},pr:{body:0,qi:0,flex:0,spirit:0,mind:0},
+ streak:0,best:0,day:dkey(),wk:wkey(),lazyUsed:0,lazy:false,demon:false,
+ tracks:Object.fromEntries(TRACKS.map(t=>[t.id,{n:0,adj:0}])),dayTracks:unlocked(1),prog:{},dailyDone:false,
  quests:[
-  {id:uid(),name:'Холодный душ',stat:'per',diff:'normal',rep:true,done:false},
-  {id:uid(),name:'Без телефона первый час после пробуждения',stat:'per',diff:'elite',rep:true,done:false},
-  {id:uid(),name:'Закрыть самую страшную задачу недели',stat:'int',diff:'boss',rep:false,done:false}],
- log:[],ach:{},title:'',n:{daily:0,quests:0,boss:0,pen:0}});
+  {id:uid(),name:'Выпить 6 стаканов воды',stat:'qi',diff:'normal',rep:true,done:false},
+  {id:uid(),name:'Лечь спать до полуночи',stat:'spirit',diff:'normal',rep:true,done:false},
+  {id:uid(),name:'Первые 30 минут утра без телефона',stat:'mind',diff:'elite',rep:true,done:false},
+  {id:uid(),name:'10 страниц книги',stat:'mind',diff:'normal',rep:true,done:false}],
+ log:[],ach:{},title:'',n:{daily:0,quests:0,boss:0,pen:0,lazy:0}});
+function migrate(o){
+ const m={str:'body',agi:'flex',vit:'qi',int:'mind',per:'spirit'},s=fresh();
+ Object.assign(s,{name:o.name&&o.name!=='Игрок'?o.name:s.name,lvl:o.lvl||1,xp:o.xp||0,pts:o.pts||0,best:o.best||0,log:o.log||[],n:{...s.n,...(o.n||{})}});
+ if(o.st)for(const k in m)if(typeof o.st[k]==='number')s.st[m[k]]=o.st[k];
+ if(Array.isArray(o.quests)&&o.quests.length)s.quests=o.quests.map(q=>({...q,stat:m[q.stat]||q.stat}));
+ s.dayTracks=unlocked(s.lvl);return s;
+}
 
 let s;
-try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!s||s.v!==1)s=fresh();
+try{s=JSON.parse(localStorage.getItem(KEY));if(!s){const o=JSON.parse(localStorage.getItem(OLD));if(o)s=migrate(o)}}catch(e){}
+if(!s||s.v!==2)s=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const step=id=>Math.max(0,Math.floor(s.tracks[id].n/3)+s.tracks[id].adj);
+const goal=id=>{const g=TR[id].at(step(id));if(s.lazy)g.goal=Math.max(1,Math.ceil(g.goal/3));return g};
 
-/* ---------- toasts ---------- */
+/* ---------- уведомления ---------- */
 const tbox=document.getElementById('toasts');
-function note(msg,kind='',undo){
- const d=document.createElement('div');d.className='toast '+kind;
- d.innerHTML=`<div class="t">Система</div><div class="m"><span></span></div>`;
- d.querySelector('span').textContent=msg;
- if(undo){const b=document.createElement('button');b.textContent='Отменить';b.onclick=()=>{undo();d.remove()};d.querySelector('.m').append(b)}
+function note(msg,glyph='令',undo){
+ const d=document.createElement('div');d.className='toast';
+ d.innerHTML=`<span class="seal">${glyph}</span><span></span>`;d.children[1].textContent=msg;
+ if(undo){const b=document.createElement('button');b.textContent='Отменить';b.onclick=()=>{undo();d.remove()};d.append(b)}
  tbox.append(d);while(tbox.children.length>3)tbox.firstChild.remove();
- setTimeout(()=>d.remove(),undo?5000:3200);
+ setTimeout(()=>d.remove(),undo?5000:3600);
 }
+function fx(txt,x,y){const f=document.createElement('div');f.className='fx';f.textContent=txt;f.style.left=(x-14)+'px';f.style.top=(y-20)+'px';document.body.append(f);setTimeout(()=>f.remove(),950)}
 function addLog(x,k=''){s.log.unshift({t:Date.now(),x,k});if(s.log.length>200)s.log.length=200}
 
-/* ---------- mechanics ---------- */
+/* ---------- механика ---------- */
 function rollover(){
- const t=dkey();if(s.day===t)return false;
- const missed=!s.dailyDone||gapDays(s.day,t)>1;
- if(missed){
+ if(s.wk!==wkey()){s.wk=wkey();s.lazyUsed=0}
+ const t=dkey();if(s.day===t)return;
+ const grown=[];
+ if(s.dailyDone&&!s.lazy){
+  for(const id of s.dayTracks){const b=TR[id].at(step(id));s.tracks[id].n++;const a=TR[id].at(step(id));
+   if(a.name!==b.name)grown.push(`Новая техника: ${a.name}!`);else if(a.goal!==b.goal)grown.push(`${a.name}: ${b.goal} → ${a.goal} ${a.unit}`)}
+ }
+ if(!s.dailyDone||gapDays(s.day,t)>1){
   if(s.streak>0)addLog(`Серия прервана на ${s.streak} дн.`,'bad');
   s.streak=0;
-  if(!s.penalty){s.penalty={goal:PEN_GOAL,prog:0};addLog('Ежедневный квест провален. Открыта штрафная зона','bad');setTimeout(()=>note('Ежедневный квест провален. Открыта штрафная зона.','bad'),300)}
+  if(!s.demon){s.demon=true;addLog('Пришёл демон лени','bad');setTimeout(()=>note('Квест провален. Пришёл сердечный демон лени.','魔'),300)}
  }
- s.prog={};s.dailyDone=false;s.day=t;
- s.quests=s.quests.filter(q=>q.rep||!q.done);
- s.quests.forEach(q=>q.done=false);
- save();return true;
+ s.prog={};s.dailyDone=false;s.lazy=false;s.day=t;s.dayTracks=unlocked(s.lvl);
+ s.quests=s.quests.filter(q=>q.rep||!q.done);s.quests.forEach(q=>q.done=false);
+ grown.forEach((g,i)=>{addLog(g,'good');setTimeout(()=>note(g,'道'),700+i*400)});
 }
-let lvQueue=0;
-function gain(x,why){
- if(s.penalty)x=Math.ceil(x/2);
- s.xp+=x;addLog(`+${x} опыта: ${why}`,'good');
- let up=0;
- while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;s.pts+=3;up++}
- if(up){addLog(`Уровень ${s.lvl}`,'good');showLv(up)}
-}
-function practice(k){
- s.pr[k]=(s.pr[k]||0)+1;
- if(s.pr[k]%5===0){s.st[k]++;note(`${STATS[k]} +1: навык закрепился`);addLog(`${STATS[k]} +1 от практики`,'good')}
-}
-function checkAch(){
- for(const [id,name,,title,ok] of ACH){
-  if(!s.ach[id]&&ok(s)){s.ach[id]=dkey();s.title=title;addLog(`Достижение «${name}»`,'good');note(`Достижение «${name}». Получен титул «${title}».`)}
+function gain(x,why,quiet){
+ if(s.demon)x=Math.ceil(x/2);
+ const before=unlocked(s.lvl).length,r0=realm(s.lvl);
+ s.xp+=x;if(!quiet)addLog(`+${x} опыта: ${why}`,'good');
+ let up=0;while(s.xp>=need(s.lvl)){s.xp-=need(s.lvl);s.lvl++;s.pts+=3;up++}
+ if(up){
+  const r=realm(s.lvl);addLog(`Уровень ${s.lvl}`,'good');showLv(up,r!==r0?r:null);
+  unlocked(s.lvl).slice(before).forEach(id=>setTimeout(()=>note(`Открыт новый путь: ${TR[id].at(0).name}. Он появится в квесте завтра.`,'道'),600));
  }
+ return x;
 }
+function practice(k){s.pr[k]=(s.pr[k]||0)+1;if(s.pr[k]%5===0){s.st[k]++;note(`${STATS[k]} +1: практика закрепилась.`,'气')}}
+function checkAch(){for(const [id,name,,title,ok] of ACH)if(!s.ach[id]&&ok(s)){s.ach[id]=dkey();s.title=title;addLog(`Достижение «${name}»`,'good');note(`Достижение «${name}». Новый титул: ${title}.`,'印')}}
 function completeDaily(){
  s.dailyDone=true;s.streak++;s.best=Math.max(s.best,s.streak);s.n.daily++;
- const xp=100+Math.min(s.streak,10)*5;
- note(`Ежедневный квест выполнен. Серия: ${s.streak} дн.`);
- gain(xp,'ежедневный квест');
+ s.dayTracks.forEach(id=>practice(TR[id].stat));
+ if(s.lazy){s.lazyUsed++;s.n.lazy++;gain(30,'ленивый день');note(SAY.lazy[s.n.lazy%SAY.lazy.length],'懒')}
+ else{
+  if(s.demon){s.demon=false;s.n.pen++;addLog('Демон лени изгнан','good');note('Демон лени изгнан. Опыт снова полный.','魔');gain(30,'изгнание демона')}
+  gain(60+Math.min(s.streak,10)*5,'ежедневный квест');
+  note(SAY.streak[s.streak]||`Квест выполнен. Серия: ${s.streak} дн.`,'完');
+ }
 }
-function showLv(up){
+function showLv(up,r){
  document.getElementById('lvn').textContent=s.lvl;
- document.getElementById('lvt').textContent=`+${3*up} очка характеристик · ранг ${rank(s.lvl)}`;
+ document.getElementById('lvh').textContent=realm(s.lvl)[2];
+ document.getElementById('lvt').textContent=r?`Прорыв! ${r[1]}`:'Уровень повышен';
+ document.getElementById('lvp').textContent=(r?'Ты вошла в новое царство. ':'')+`+${3*up} очка характеристик`;
  document.getElementById('lvup').hidden=false;
 }
-function left(){
- const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
- const sec=Math.max(0,Math.floor((m-n)/1000));
- return `${Math.floor(sec/3600)}:${pad(Math.floor(sec/60)%60)}:${pad(sec%60)}`;
+function left(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),x=Math.max(0,Math.floor((m-n)/1000));return `${Math.floor(x/3600)}:${pad(Math.floor(x/60)%60)}:${pad(x%60)}`}
+function voice(){
+ const di=Math.floor(pd(s.day)/864e5),pick=a=>a[di%a.length],h=new Date().getHours();
+ if(s.dailyDone)return s.lazy?pick(SAY.lazy):(SAY.streak[s.streak]||pick(SAY.done));
+ if(s.demon)return pick(SAY.demon);
+ if(h>=21)return pick(SAY.night);
+ return Object.keys(s.prog).length?pick(SAY.half):pick(SAY.start);
 }
 
-/* ---------- views ---------- */
+/* ---------- экраны ---------- */
+const MTN=`<svg class="mtn" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1b18" stop-opacity=".55"/><stop offset="1" stop-color="#1d1b18" stop-opacity="0"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1b18" stop-opacity=".9"/><stop offset="1" stop-color="#1d1b18" stop-opacity=".05"/></linearGradient>
+<filter id="w"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
+<rect width="400" height="150" fill="#ece5d6"/>
+<circle cx="300" cy="48" r="24" fill="#c43a26" opacity=".9"/>
+<path filter="url(#w)" fill="url(#a)" d="M0 110 C30 80 50 70 70 88 S110 50 140 72 S190 40 215 66 S260 58 290 80 S350 52 400 78 V150 H0Z"/>
+<path fill="url(#b)" d="M0 150 L0 118 C22 104 34 92 48 100 C60 74 74 58 88 86 C98 100 112 96 120 108 C140 92 150 104 166 120 C190 96 214 70 232 96 C246 116 262 108 276 122 C296 104 312 90 330 108 C350 122 372 106 400 118 V150Z"/>
+<path d="M330 30 q4 -4 8 0 q4 -4 8 0 M352 40 q3 -3 6 0 q3 -3 6 0" stroke="#1d1b18" stroke-width="1.4" fill="none" opacity=".6"/>
+<path d="M54 100 l0 -26 M46 86 l8 -8 l8 8 M44 94 l10 -10 l10 10" stroke="#1d1b18" stroke-width="2" fill="none" opacity=".75"/>
+</svg>`;
 function vStatus(){
- const n=need(s.lvl),power=Object.values(s.st).reduce((a,b)=>a+b,0);
- let h=`<section class="win hero">
- <div class="top"><div class="lv"><span class="num">${s.lvl}</span><small>уровень</small></div>
- <div class="who"><h1>${esc(s.name)}</h1><p>${s.title?'Титул: '+esc(s.title):'Титула пока нет'}</p></div>
- <div class="rank" title="Ранг">${rank(s.lvl)}</div></div>
- <div class="xpl"><span>Опыт${s.penalty?' · штраф ×0,5':''}</span><span class="num">${s.xp} / ${n}</span></div>${bar(s.xp/n,s.penalty?'red':'')}
- <div class="kv"><div><b class="num">${s.streak}</b><span>серия, дн.</span></div><div><b class="num">${power}</b><span>общая мощь</span></div><div class="${s.pts?'hot':''}"><b class="num">${s.pts}</b><span>свободных очков</span></div></div>
+ const n=need(s.lvl),r=realm(s.lvl),power=Object.values(s.st).reduce((a,b)=>a+b,0);
+ let h=`<section class="win hero">${MTN}<div class="hin">
+ <div class="ht"><div><small>Царство</small><h1>${r[1]}</h1><p>${esc(s.name)}${s.title?' · '+esc(s.title):''}</p></div>
+ <div class="lvs"><b>${s.lvl}</b><small>уровень</small></div></div>
+ <div class="xpl"><span>Опыт${s.demon?' · демон забирает половину':''}</span><span class="num">${s.xp} / ${n}</span></div>${bar(s.xp/n,s.demon?'red':'')}
+ <div class="kv"><div><b>${s.streak}</b><span>серия, дн.</span></div><div><b>${power}</b><span>сила культивации</span></div><div class="${s.pts?'hot':''}"><b>${s.pts}</b><span>свободных очков</span></div></div>
+ </div></section>
+ <section class="win say"><span class="seal">师</span><div><p>${esc(voice())}</p><small>Наставник</small></div></section>`;
+ if(s.demon)h+=`<section class="win demon"><div class="hd"><span class="seal">魔</span><h2>Сердечный демон лени</h2></div>
+ <p class="sub">Вчерашний квест не выполнен, серия сгорела. Пока демон рядом, опыт вдвое меньше, а ленивый день недоступен. Изгони его: выполни сегодняшний квест полностью.</p></section>`;
+ const rows=s.dayTracks.map(id=>{const g=goal(id),on=!!s.prog[id],t=s.tracks[id],left=3-t.n%3;
+  return `<button class="it ${on?'on':''}" data-act="tog" data-id="${id}" ${s.dailyDone?'disabled':''} aria-pressed="${on}"><span class="chk">完</span><span><b>${g.name}</b><small>${s.lazy?'минимум на сегодня':`ступень ${step(id)+1} · рост через ${left} ${left===1?'день':'дня'}`}</small></span><span class="gl">${g.goal}<i>${g.unit}</i></span></button>`}).join('');
+ const canLazy=!s.dailyDone&&!s.demon&&(s.lazy||s.lazyUsed<LAZY_MAX);
+ const tal=`<span class="tal">${Array.from({length:LAZY_MAX},(_,i)=>`<i class="${i<LAZY_MAX-s.lazyUsed?'on':''}"></i>`).join('')}</span>`;
+ h+=`<section class="win"><div class="hd"><span class="seal">日</span><h2>Ежедневный квест</h2><small class="num" id="clock">${left()}</small></div>
+ ${s.dailyDone?'<div class="done-st">完成</div>':''}
+ <p class="sub">${s.dailyDone?'Выполнено. Новый квест появится в полночь.':'Нажимай на пункт, когда сделала. Около 5–10 минут.'}</p>
+ ${s.lazy&&!s.dailyDone?'<p class="lazyon">Ленивый день: цели втрое меньше. Серия сохранится, но пути сегодня не вырастут.</p>':''}
+ ${rows}
+ ${s.dailyDone?'':`<div class="foot"><span class="rew">Награда: ${s.lazy?'30 опыта, серия сохранится':`${60+Math.min(s.streak+1,10)*5} опыта, +1 к серии, пути растут`}</span>
+ <button data-act="lazy" ${canLazy?'':'disabled'}>${s.lazy?'Полный квест':'Ленивый день'}${tal}</button></div>`}
  </section>`;
- if(s.penalty){const p=s.penalty;h+=`<section class="win pen"><div class="hd"><span>Штрафная зона</span><small class="num">${p.prog}/${p.goal}</small></div>
-  <p class="sub">Вчерашний квест провален. Пока зона не пройдена, весь опыт уменьшен вдвое. Задание: ${p.goal} приседаний.</p>${bar(p.prog/p.goal,'red')}
-  <div class="btns"><button data-act="pinc">+10</button><button class="danger" data-act="pmax">Пройдено</button></div></section>`}
- const rows=s.daily.map(q=>{const v=s.prog[q.id]||0,ok=v>=q.goal,lock=s.dailyDone;
-  return `<div class="row ${ok?'ok':''}"><div class="rl"><b>${esc(q.name)}</b><span class="num">${v} / ${q.goal} ${esc(q.unit)}</span></div>${bar(v/q.goal)}
-  <div class="btns"><button data-act="dec" data-id="${q.id}" aria-label="Убавить" ${lock||v<=0?'disabled':''}>−${q.step}</button><button data-act="inc" data-id="${q.id}" ${lock||ok?'disabled':''}>+${q.step}</button><button data-act="max" data-id="${q.id}" ${lock||ok?'disabled':''}>Всё</button></div></div>`}).join('');
- h+=`<section class="win daily ${s.dailyDone?'clear':''}"><div class="hd"><span>Ежедневный квест</span><small class="num" id="clock">${left()}</small></div>
- <p class="sub">${s.dailyDone?'Выполнено, награда получена. Новый квест в полночь.':'Выполни всё до полуночи. Провал откроет штрафную зону.'}</p>
- ${rows||'<p class="empty">Добавь пункты во вкладке «Система».</p>'}
- ${s.dailyDone?'':`<p class="rew">Награда: ${100+Math.min(s.streak+1,10)*5} опыта и +1 к серии</p>`}</section>`;
- h+=`<section class="win"><div class="hd"><span>Характеристики</span><small>${s.pts?`Свободно: ${s.pts}`:'Каждые 5 практик = +1'}</small></div>`+
+ h+=`<section class="win"><div class="hd"><span class="seal">气</span><h2>Характеристики</h2><small>${s.pts?`свободно: ${s.pts}`:'5 практик = +1'}</small></div>`+
  Object.entries(STATS).map(([k,name])=>{const pr=(s.pr[k]||0)%5;
-  return `<div class="stat"><div><b>${name}</b><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<pr?'on':''}"></i>`).join('')}</div></div><span class="num">${s.st[k]}</span><button data-act="alloc" data-k="${k}" aria-label="Добавить очко: ${name}" ${s.pts?'':'disabled'}>+</button></div>`}).join('')+`</section>`;
+  return `<div class="stat"><div><b class="k">${name}</b><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<pr?'on':''}"></i>`).join('')}</div></div><span class="num">${s.st[k]}</span><button data-act="alloc" data-k="${k}" aria-label="Добавить очко: ${name}" ${s.pts?'':'disabled'}>+</button></div>`}).join('')+`</section>`;
  return h;
 }
+function vPaths(){
+ return `<section class="win"><div class="hd"><span class="seal">道</span><h2>Пути</h2></div>
+ <p class="note">Каждые <b>3 полных дня</b> цель немного растёт. Ленивые дни рост не двигают. Если тяжело, откати ступень назад: это не позор, а мудрость. Если легко, шагни вперёд.</p></section>`+
+ TRACKS.map(t=>{
+  if(s.lvl<t.lv)return `<section class="win path off"><div class="row"><h3>${t.at(0).name}</h3><span class="tag">уровень ${t.lv}</span></div><p>Путь откроется на ${t.lv} уровне. ${t.tip}</p></section>`;
+  const st=step(t.id),cur=t.at(st),nx=t.at(st+1),rest=3-s.tracks[t.id].n%3;
+  return `<section class="win path"><div class="row"><h3>${cur.name}</h3><span class="tag">ступень ${st+1}</span></div>
+  <div class="row" style="margin-top:6px"><span class="big">${cur.goal}<i>${cur.unit}</i></span><span class="note">${nx.goal!==cur.goal||nx.name!==cur.name?`дальше ${nx.name!==cur.name?nx.name.toLowerCase()+' ':''}${nx.goal} через ${rest} дн.`:'максимум пути'}</span></div>
+  <div class="dots" style="margin-top:8px">${[0,1,2].map(i=>`<i class="${i<s.tracks[t.id].n%3?'on':''}"></i>`).join('')}</div>
+  ${t.id==='pu'?`<div class="lad">${PU.map((p,i)=>`<span class="${i<cur.stage?'past':i===cur.stage?'now':''}">${p[4]}</span>`).join('')}</div>`:''}
+  <p>${t.tip} Качает: ${STATS[t.stat]}.</p>
+  <div class="two"><button data-act="hard" data-id="${t.id}" ${st<=0?'disabled':''}>Тяжело, назад</button><button data-act="easy" data-id="${t.id}">Легко, вперёд</button></div></section>`}).join('');
+}
 function qRow(q){const [dn,xp]=DIFF[q.diff];
- return `<div class="q ${q.done?'done':''}"><div><b>${esc(q.name)}</b><div class="meta"><span class="tag ${q.diff}">${dn}</span>${STATS[q.stat]} · +${xp} опыта · ${q.rep?'каждый день':'один раз'}</div></div>
- <div class="acts">${q.done?'<span class="meta">Выполнено</span>':`<button class="pri" data-act="qdo" data-id="${q.id}">Выполнить</button>`}<button class="ghost x" data-act="qdel" data-id="${q.id}" aria-label="Удалить квест">✕</button></div></div>`}
+ return `<div class="q ${q.done?'done':''}"><div><b>${esc(q.name)}</b><div class="meta"><span class="tag ${q.diff}">${dn}</span>${STATS[q.stat]||''} · +${xp} опыта · ${q.rep?'каждый день':'один раз'}</div></div>
+ <div class="acts">${q.done?'<span class="meta">Готово</span>':`<button class="pri" data-act="qdo" data-id="${q.id}">Готово</button>`}<button class="ghost x" data-act="qdel" data-id="${q.id}" aria-label="Удалить квест">✕</button></div></div>`}
 function vQuests(){
  const act=s.quests.filter(q=>!q.done),done=s.quests.filter(q=>q.done);
- return `<form class="win" id="qf"><div class="hd"><span>Новый квест</span></div>
- <label for="qn">Что нужно сделать</label><input id="qn" name="name" maxlength="80" placeholder="Например: 10 000 шагов" required autocomplete="off">
- <div class="g3"><div><label for="qs">Характеристика</label><select id="qs" name="stat">${opts(STATS,'str')}</select></div>
+ return `<section class="win"><div class="hd"><span class="seal">令</span><h2>Привычки и дела</h2><small>${act.length}</small></div>
+ <p class="sub">Дополнительные квесты, их можно не делать. Каждый даёт опыт и качает характеристику.</p>
+ ${act.map(qRow).join('')||'<p class="empty">Всё сделано. Или добавь новый квест ниже.</p>'}</section>
+ ${done.length?`<section class="win"><div class="hd"><span class="seal">完</span><h2>Сделано сегодня</h2><small>${done.length}</small></div>${done.map(qRow).join('')}</section>`:''}
+ <form class="win" id="qf"><div class="hd"><span class="seal">新</span><h2>Новый квест</h2></div>
+ <label for="qn">Что нужно сделать</label><input id="qn" name="name" maxlength="80" placeholder="Например: убрать стол" required autocomplete="off">
+ <div class="g3"><div><label for="qs">Качает</label><select id="qs" name="stat">${opts(STATS,'mind')}</select></div>
  <div><label for="qd">Сложность</label><select id="qd" name="diff">${opts(DIFF,'normal')}</select></div>
  <div><label for="qr">Повтор</label><select id="qr" name="rep"><option value="1">Каждый день</option><option value="0">Один раз</option></select></div></div>
- <button class="pri" style="width:100%">Добавить квест</button></form>
- <section class="win"><div class="hd"><span>Активные квесты</span><small>${act.length}</small></div>${act.map(qRow).join('')||'<p class="empty">Пусто. Добавь квест выше.</p>'}</section>
- ${done.length?`<section class="win"><div class="hd"><span>Выполнено сегодня</span><small>${done.length}</small></div>${done.map(qRow).join('')}</section>`:''}`;
+ <button class="pri" style="width:100%">Добавить квест</button></form>`;
 }
 function vRecords(){
  const got=ACH.filter(a=>s.ach[a[0]]).length;
  const fmt=t=>{const d=new Date(t);return dkey(d)===dkey()?pad(d.getHours())+':'+pad(d.getMinutes()):pad(d.getDate())+'.'+pad(d.getMonth()+1)};
- return `<section class="win"><div class="hd"><span>Достижения</span><small>${got} из ${ACH.length}</small></div><div class="ach">${ACH.map(([id,n,d,t])=>`<div class="${s.ach[id]?'on':''}"><b>${n}</b><p>${d}</p><small>${s.ach[id]?'Титул «'+t+'»':'Закрыто'}</small></div>`).join('')}</div></section>
- <section class="win"><div class="hd"><span>Рекорды</span></div><div class="kv"><div><b class="num">${s.best}</b><span>лучшая серия</span></div><div><b class="num">${s.n.daily}</b><span>ежедневных</span></div><div><b class="num">${s.n.quests}</b><span>квестов</span></div></div></section>
- <section class="win log"><div class="hd"><span>Журнал системы</span></div><ul>${s.log.slice(0,80).map(l=>`<li><time>${fmt(l.t)}</time><span class="${l.k}">${esc(l.x)}</span></li>`).join('')||'<li><span class="empty">Записей пока нет.</span></li>'}</ul></section>`;
+ return `<section class="win"><div class="hd"><span class="seal">卷</span><h2>Летопись</h2></div><div class="kv" style="margin-top:0"><div><b>${s.best}</b><span>лучшая серия</span></div><div><b>${s.n.daily}</b><span>дней пройдено</span></div><div><b>${s.n.quests}</b><span>привычек</span></div></div></section>
+ <section class="win"><div class="hd"><span class="seal">印</span><h2>Достижения</h2><small>${got} из ${ACH.length}</small></div><div class="ach">${ACH.map(([id,n,d,t])=>`<div class="${s.ach[id]?'on':''}"><b>${n}</b><p>${d}</p><small>${s.ach[id]?'Титул: '+t:''}</small></div>`).join('')}</div></section>
+ <section class="win log"><div class="hd"><span class="seal">录</span><h2>Журнал</h2></div><ul>${s.log.slice(0,80).map(l=>`<li><time>${fmt(l.t)}</time><span class="${l.k}">${esc(l.x)}</span></li>`).join('')||'<li><span class="empty">Записей пока нет.</span></li>'}</ul></section>`;
 }
 function vSystem(){
- return `<section class="win"><div class="hd"><span>Игрок</span></div><label for="pn">Имя</label><input id="pn" data-f="pname" maxlength="30" value="${esc(s.name)}">
- ${Object.values(s.ach).length?`<label for="pt" style="margin-top:10px">Титул</label><select id="pt" data-f="ptitle"><option value="">Без титула</option>${ACH.filter(a=>s.ach[a[0]]).map(a=>`<option${a[3]===s.title?' selected':''}>${esc(a[3])}</option>`).join('')}</select>`:''}</section>
- <section class="win"><div class="hd"><span>Ежедневный квест</span><small>${s.daily.length} пунктов</small></div>
- <p class="sub">Название, цель, единицы, шаг кнопки и характеристика, которую качает пункт.</p>
- ${s.daily.map(q=>`<div class="ed" data-id="${q.id}"><input data-f="name" value="${esc(q.name)}" aria-label="Название" maxlength="40"><input data-f="goal" type="number" min="1" inputmode="numeric" value="${q.goal}" aria-label="Цель"><input data-f="unit" value="${esc(q.unit)}" aria-label="Единицы" maxlength="10">
-  <div class="w"><select data-f="stat" aria-label="Характеристика">${opts(STATS,q.stat)}</select><input data-f="step" type="number" min="1" inputmode="numeric" value="${q.step}" aria-label="Шаг"><button class="ghost x" data-act="ddel" data-id="${q.id}" aria-label="Удалить пункт">✕</button></div></div>`).join('')}
- <button style="width:100%;margin-top:8px" data-act="dadd">Добавить пункт</button></section>
- <section class="win"><div class="hd"><span>Установка на iPhone</span></div><p class="note">Открой эту страницу в <b>Safari</b>, нажми <b>Поделиться</b>, затем <b>На экран «Домой»</b>. Приложение откроется во весь экран и будет работать без интернета. Прогресс хранится только на этом телефоне, поэтому иногда делай резервную копию.</p></section>
- <section class="win"><div class="hd"><span>Резервная копия</span></div>
+ const titles=ACH.filter(a=>s.ach[a[0]]).map(a=>a[3]);
+ return `<section class="win"><div class="hd"><span class="seal">我</span><h2>Ученица</h2></div><label for="pn">Имя</label><input id="pn" data-f="pname" maxlength="30" value="${esc(s.name)}">
+ ${titles.length?`<label for="pt" style="margin-top:10px">Титул</label><select id="pt" data-f="ptitle"><option value="">Без титула</option>${titles.map(t=>`<option${t===s.title?' selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</section>
+ <section class="win"><div class="hd"><span class="seal">规</span><h2>Правила</h2></div><p class="note">Ежедневный квест открывается в полночь. Выполнила всё, значит серия растёт, а каждые 3 таких дня растут пути. В ленивый день цели втрое меньше: так можно 2 раза в неделю, и серия не сгорит. Пропуск призывает <b>демона лени</b>: он забирает половину опыта, пока не выполнишь полный квест.</p></section>
+ <section class="win"><div class="hd"><span class="seal">装</span><h2>Установка на iPhone</h2></div><p class="note">Открой страницу в <b>Safari</b>, нажми <b>Поделиться</b>, затем <b>На экран «Домой»</b>. Прогресс хранится только на этом телефоне, поэтому иногда делай резервную копию.</p></section>
+ <section class="win"><div class="hd"><span class="seal">存</span><h2>Резервная копия</h2></div>
  <div class="stack"><button data-act="exp">Скопировать сохранение</button></div>
- <label for="io" style="margin-top:12px">Вставь сюда сохранение, чтобы загрузить его</label><textarea id="io" spellcheck="false"></textarea>
+ <label for="io" style="margin-top:12px">Вставь сохранение, чтобы загрузить его</label><textarea id="io" spellcheck="false"></textarea>
  <div class="stack"><button data-act="imp">Загрузить</button></div></section>
- <section class="win"><div class="hd"><span>Сброс</span></div><p class="sub">Удалит уровень, характеристики, квесты и журнал.</p>
- <div class="stack" id="rs"><button class="danger" data-act="reset">Начать заново</button></div></section>`;
+ <section class="win"><div class="hd"><span class="seal">始</span><h2>Начать заново</h2></div><p class="sub">Сотрёт уровень, пути, квесты и журнал.</p>
+ <div class="stack" id="rs"><button class="red" data-act="reset">Начать заново</button></div></section>`;
 }
 
-/* ---------- render ---------- */
+/* ---------- отрисовка ---------- */
 const app=document.getElementById('app');
-const VIEWS={status:vStatus,quests:vQuests,records:vRecords,system:vSystem};
+const VIEWS={status:vStatus,quests:vQuests,paths:vPaths,records:vRecords,system:vSystem};
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'status'};
 function render(){
  rollover();checkAch();save();
@@ -344,72 +432,54 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const id=b.dataset.id,act=b.dataset.act;
  if(act==='lvclose'){document.getElementById('lvup').hidden=true;return}
- if(act==='inc'||act==='dec'||act==='max'){
-  if(s.dailyDone)return;const q=s.daily.find(x=>x.id===id);if(!q)return;
-  const was=s.prog[q.id]||0;
-  const v=act==='max'?q.goal:Math.max(0,Math.min(q.goal,was+(act==='inc'?q.step:-q.step)));
-  s.prog[q.id]=v;
-  if(was<q.goal&&v>=q.goal)practice(q.stat);
-  if(s.daily.length&&s.daily.every(x=>(s.prog[x.id]||0)>=x.goal))completeDaily();
+ if(act==='tog'){
+  if(s.dailyDone||!s.dayTracks.includes(id))return;
+  if(s.prog[id]){s.xp=Math.max(0,s.xp-s.prog[id]);delete s.prog[id]}
+  else{const x=gain(10,goal(id).name,true);s.prog[id]=x;fx('+'+x,e.clientX||innerWidth/2,e.clientY||200)}
+  if(s.dayTracks.every(t=>s.prog[t]))completeDaily();
  }
- else if(act==='pinc'||act==='pmax'){
-  const p=s.penalty;if(!p)return;p.prog=act==='pmax'?p.goal:Math.min(p.goal,p.prog+10);
-  if(p.prog>=p.goal){s.penalty=null;s.n.pen++;practice('vit');note('Штрафная зона пройдена. Штраф снят.');addLog('Штрафная зона пройдена','good');gain(30,'штрафная зона')}
- }
+ else if(act==='lazy'){if(s.dailyDone||s.demon)return;if(s.lazy)s.lazy=false;else if(s.lazyUsed<LAZY_MAX)s.lazy=true}
+ else if(act==='hard'){s.tracks[id].adj--;note(`${TR[id].at(step(id)).name}: ${TR[id].at(step(id)).goal} ${TR[id].at(step(id)).unit}. Мудрое решение.`,'道')}
+ else if(act==='easy'){s.tracks[id].adj++;note(`${TR[id].at(step(id)).name}: ${TR[id].at(step(id)).goal} ${TR[id].at(step(id)).unit}. Смело!`,'道')}
  else if(act==='alloc'){if(s.pts>0){s.pts--;s.st[b.dataset.k]++}}
  else if(act==='qdo'){
   const q=s.quests.find(x=>x.id===id);if(!q||q.done)return;
-  q.done=true;s.n.quests++;if(q.diff==='boss'){s.n.boss++;note(`Босс повержен: ${q.name}`)}
-  practice(q.stat);gain(DIFF[q.diff][1],q.name);
+  q.done=true;s.n.quests++;if(q.diff==='boss')s.n.boss++;
+  practice(q.stat);const x=gain(DIFF[q.diff][1],q.name);fx('+'+x,e.clientX||innerWidth/2,e.clientY||200);
  }
  else if(act==='qdel'){
   const i=s.quests.findIndex(x=>x.id===id);if(i<0)return;const [q]=s.quests.splice(i,1);
-  note(`Квест удалён: ${q.name}`,'',()=>{s.quests.splice(i,0,q);render()});
- }
- else if(act==='dadd'){s.daily.push({id:uid(),name:'Новый пункт',goal:10,unit:'раз',step:5,stat:'str'})}
- else if(act==='ddel'){
-  const i=s.daily.findIndex(x=>x.id===id);if(i<0)return;const [q]=s.daily.splice(i,1);
-  note(`Пункт удалён: ${q.name}`,'',()=>{s.daily.splice(i,0,q);render()});
+  note(`Квест удалён: ${q.name}`,'令',()=>{s.quests.splice(i,0,q);save();render()});
  }
  else if(act==='exp'){
-  const txt=JSON.stringify(s);const io=document.getElementById('io');io.value=txt;
-  try{navigator.clipboard.writeText(txt).then(()=>note('Сохранение скопировано. Сохрани его в заметках.'),()=>note('Скопируй текст из поля ниже вручную.'))}catch(err){note('Скопируй текст из поля ниже вручную.')}
+  const txt=JSON.stringify(s);document.getElementById('io').value=txt;
+  try{navigator.clipboard.writeText(txt).then(()=>note('Сохранение скопировано. Положи его в заметки.','存'),()=>note('Скопируй текст из поля ниже.','存'))}catch(err){note('Скопируй текст из поля ниже.','存')}
   return;
  }
  else if(act==='imp'){
-  try{const d=JSON.parse(document.getElementById('io').value);if(!d||d.v!==1||!d.st)throw 0;s=d;note('Сохранение загружено.')}catch(err){note('Не получилось прочитать сохранение.','bad');return}
+  try{let d=JSON.parse(document.getElementById('io').value);if(d&&d.v===1)d=migrate(d);if(!d||d.v!==2||!d.tracks)throw 0;s=d;note('Сохранение загружено.','存')}catch(err){note('Не получилось прочитать сохранение.','存');return}
  }
- else if(act==='reset'){
-  document.getElementById('rs').innerHTML='<p class="sub" style="width:100%">Точно? Это нельзя отменить.</p><button class="danger" data-act="reset2">Да, стереть всё</button><button data-act="reset0">Отмена</button>';return;
- }
- else if(act==='reset2'){s=fresh();note('Система перезапущена. Добро пожаловать, игрок.');location.hash='#status'}
- else if(act==='reset0'){}
+ else if(act==='reset'){document.getElementById('rs').innerHTML='<p class="sub" style="width:100%">Точно? Это нельзя отменить.</p><button class="red" data-act="reset2">Да, стереть всё</button><button data-act="reset0">Отмена</button>';return}
+ else if(act==='reset2'){s=fresh();note('Новый путь начинается. Добро пожаловать, ученица.','始');location.hash='#status'}
  save();render();
 });
 document.addEventListener('submit',e=>{
  if(e.target.id!=='qf')return;e.preventDefault();
  const f=new FormData(e.target),name=String(f.get('name')||'').trim();if(!name)return;
  s.quests.unshift({id:uid(),name,stat:f.get('stat'),diff:f.get('diff'),rep:f.get('rep')==='1',done:false});
- note(`Получен новый квест: ${name}`);save();render();
+ note(`Новый квест: ${name}`,'令');save();render();
 });
 document.addEventListener('change',e=>{
- const el=e.target,f=el.dataset.f;if(!f)return;
- if(f==='pname'){s.name=el.value.trim()||'Игрок'}
- else if(f==='ptitle'){s.title=el.value}
- else{const q=s.daily.find(x=>x.id===el.closest('.ed')?.dataset.id);if(!q)return;
-  if(f==='goal'||f==='step'){q[f]=Math.max(1,Math.round(+el.value||1));el.value=q[f]}
-  else if(f==='name'||f==='unit'){q[f]=el.value.trim()||q[f]}
-  else q[f]=el.value}
+ const f=e.target.dataset.f;if(!f)return;
+ if(f==='pname')s.name=e.target.value.trim()||'Ученица';
+ else if(f==='ptitle')s.title=e.target.value;
  save();
 });
-setInterval(()=>{
- if(s.day!==dkey()){render();return}
- const c=document.getElementById('clock');if(c)c.textContent=left();
-},1000);
+setInterval(()=>{if(s.day!==dkey()){render();return}const c=document.getElementById('clock');if(c)c.textContent=left()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&s.day!==dkey())render()});
 
 render();
-try{if(!localStorage.getItem('sys.seen')){localStorage.setItem('sys.seen','1');setTimeout(()=>note('Ты выбран игроком. Выполняй ежедневный квест, чтобы расти.'),400)}}catch(e){}
+try{if(!localStorage.getItem('sys.seen2')){localStorage.setItem('sys.seen2','1');setTimeout(()=>note('Система выбрала тебя. Пять минут в день, и ты дойдёшь до бессмертия.','系'),400)}}catch(e){}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
