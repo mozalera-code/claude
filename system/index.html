@@ -194,17 +194,20 @@ const need=l=>50+50*l;
 const bar=(p,c='')=>`<div class="bar ${c}"><i style="width:${Math.max(0,Math.min(100,p*100)).toFixed(1)}%"></i></div>`;
 const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('');
 const LAZY_MAX=2;
+const days=n=>{const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'день':a>=2&&a<=4&&(b<12||b>14)?'дня':'дней')};
 
 /* ---------- пути: постепенный рост ---------- */
 const lin=(name,unit,a,inc,max)=>st=>({name,unit,goal:Math.min(max,a+inc*st)});
 const PU=[['Отжимания от стены',5,20,3,'от стены'],['Отжимания от стола',5,15,2,'от стола'],['Отжимания с колен',4,14,2,'с колен'],['Отжимания',3,40,1,'классика']];
 const pushAt=st=>{for(let i=0;i<PU.length;i++){const [name,a,m,inc]=PU[i],k=Math.floor((m-a)/inc)+1;if(st<k||i===PU.length-1)return{name,unit:'раз',goal:Math.min(m,a+inc*st),stage:i};st-=k}};
+const GROW=14;
 const TRACKS=[
- {id:'sq',stat:'body',lv:1,at:lin('Приседания','раз',5,2,60),tip:'Медленно, пятки не отрываются от пола.'},
  {id:'pu',stat:'body',lv:1,at:pushAt,tip:'Четыре техники: от стены, от стола, с колен, классика. Переход происходит сам.'},
  {id:'wk',stat:'qi',lv:1,at:lin('Прогулка','мин',10,5,45),tip:'Можно по дому, по магазину, с подкастом. Главное, двигаться.'},
- {id:'fl',stat:'flex',lv:3,at:lin('Растяжка','мин',2,1,12),tip:'Наклоны, шея, плечи, бабочка. Без боли.'},
- {id:'pl',stat:'spirit',lv:6,at:lin('Планка','сек',10,5,120),tip:'Можно с колен. Дыши ровно, смотри в пол.'}
+ {id:'bk',stat:'flex',lv:1,at:lin('Упражнения для спины','мин',10,2,20),tip:'Кошка-корова, ягодичный мостик, супермен, лодочка, поза ребёнка. Медленно и без боли.'},
+ {id:'sq',stat:'body',lv:5,at:lin('Приседания','раз',5,3,60),tip:'Медленно, пятки не отрываются от пола.'},
+ {id:'fl',stat:'flex',lv:8,at:lin('Растяжка','мин',2,1,12),tip:'Наклоны, шея, плечи, бабочка. Без боли.'},
+ {id:'pl',stat:'spirit',lv:12,at:lin('Планка','сек',10,5,120),tip:'Можно с колен. Дыши ровно, смотри в пол.'}
 ];
 const TR=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
 const unlocked=l=>TRACKS.filter(t=>l>=t.lv).map(t=>t.id);
@@ -213,7 +216,7 @@ const unlocked=l=>TRACKS.filter(t=>l>=t.lv).map(t=>t.id);
 const SAY={
  start:['Даже путь в тысячу ли начинается с одного приседания.','Пять минут. Небеса не просят большего. Пока.','Система видит тебя. И твою лень тоже.','Бессмертные тоже когда-то не могли отжаться от стены.','Сегодня стань чуть сильнее, чем вчера. Этого достаточно.','Лень сильна, но она не умеет считать до десяти. А ты умеешь.','Не думай. Встань и сделай первый пункт. Остальное придёт.'],
  half:['Ци уже течёт. Не останавливайся у ворот.','Половина пути. Демон лени нервничает.','Хорошо идёшь. Тело запоминает каждый шаг.'],
- done:['Квест выполнен. Небеса одобрительно кивают.','Твой меридиан лени дал трещину.','Завтра будет чуть тяжелее. Так растут мастера.','Сегодня ты победила. Отдыхай без чувства вины.'],
+ done:['Квест выполнен. Небеса одобрительно кивают.','Твой меридиан лени дал трещину.','Каждые две недели путь становится чуть круче. Так растут мастера.','Сегодня ты победила. Отдыхай без чувства вины.'],
  lazy:['Ленивый день принят. Мастер не тот, кто не падает, а тот, кто не бросает.','Минимум тоже путь. Серия жива.'],
  demon:['Вчера демон лени победил. Сегодня твой реванш.','Демон шепчет «завтра». Ответь ему полным квестом.'],
  night:['Скоро полночь. Демон лени уже точит когти.','Время ещё есть. Пять минут, и день спасён.'],
@@ -226,7 +229,7 @@ const ACH=[
  ['s30','Луна без пропусков','Серия из 30 дней','Личная ученица мастера',s=>s.best>=30],
  ['lazy','Мудрость лени','Сохранить серию ленивым днём','Хитрая лиса',s=>s.n.lazy>=1],
  ['demon','Изгнание демона','Победить демона лени','Победившая демона',s=>s.n.pen>=1],
- ['grow','Первый рост','Любой путь дошёл до 5-й ступени','Неутомимая',s=>TRACKS.some(t=>step(t.id)>=4)],
+ ['grow','Первый рост','Любой путь вырос в первый раз','Неутомимая',s=>TRACKS.some(t=>step(t.id)>=1)],
  ['wall','Прощай, стена','Перейти к отжиманиям от стола','Покорившая стену',s=>pushAt(step('pu')).stage>=1],
  ['iron','Железные ладони','Дойти до классических отжиманий','Железные ладони',s=>pushAt(step('pu')).stage>=3],
  ['q30','Тридцать дел','Выполнить 30 квестов-привычек','Трудолюбивая',s=>s.n.quests>=30],
@@ -254,8 +257,10 @@ function migrate(o){
 let s;
 try{s=JSON.parse(localStorage.getItem(KEY));if(!s){const o=JSON.parse(localStorage.getItem(OLD));if(o)s=migrate(o)}}catch(e){}
 if(!s||s.v!==2)s=fresh();
+for(const t of TRACKS)if(!s.tracks[t.id])s.tracks[t.id]={n:0,adj:0};
+if(!s.dailyDone&&s.dayTracks.join()!==unlocked(s.lvl).join()){s.dayTracks=unlocked(s.lvl);for(const k in s.prog)if(!s.dayTracks.includes(k))delete s.prog[k]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
-const step=id=>Math.max(0,Math.floor(s.tracks[id].n/3)+s.tracks[id].adj);
+const step=id=>Math.max(0,Math.floor(s.tracks[id].n/GROW)+s.tracks[id].adj);
 const goal=id=>{const g=TR[id].at(step(id));if(s.lazy)g.goal=Math.max(1,Math.ceil(g.goal/3));return g};
 
 /* ---------- уведомления ---------- */
@@ -350,13 +355,13 @@ function vStatus(){
  <section class="win say"><span class="seal">师</span><div><p>${esc(voice())}</p><small>Наставник</small></div></section>`;
  if(s.demon)h+=`<section class="win demon"><div class="hd"><span class="seal">魔</span><h2>Сердечный демон лени</h2></div>
  <p class="sub">Вчерашний квест не выполнен, серия сгорела. Пока демон рядом, опыт вдвое меньше, а ленивый день недоступен. Изгони его: выполни сегодняшний квест полностью.</p></section>`;
- const rows=s.dayTracks.map(id=>{const g=goal(id),on=!!s.prog[id],t=s.tracks[id],left=3-t.n%3;
-  return `<button class="it ${on?'on':''}" data-act="tog" data-id="${id}" ${s.dailyDone?'disabled':''} aria-pressed="${on}"><span class="chk">完</span><span><b>${g.name}</b><small>${s.lazy?'минимум на сегодня':`ступень ${step(id)+1} · рост через ${left} ${left===1?'день':'дня'}`}</small></span><span class="gl">${g.goal}<i>${g.unit}</i></span></button>`}).join('');
+ const rows=s.dayTracks.map(id=>{const g=goal(id),on=!!s.prog[id],t=s.tracks[id],left=GROW-t.n%GROW;
+  return `<button class="it ${on?'on':''}" data-act="tog" data-id="${id}" ${s.dailyDone?'disabled':''} aria-pressed="${on}"><span class="chk">完</span><span><b>${g.name}</b><small>${s.lazy?'минимум на сегодня':`ступень ${step(id)+1} · рост через ${days(left)}`}</small></span><span class="gl">${g.goal}<i>${g.unit}</i></span></button>`}).join('');
  const canLazy=!s.dailyDone&&!s.demon&&(s.lazy||s.lazyUsed<LAZY_MAX);
  const tal=`<span class="tal">${Array.from({length:LAZY_MAX},(_,i)=>`<i class="${i<LAZY_MAX-s.lazyUsed?'on':''}"></i>`).join('')}</span>`;
  h+=`<section class="win"><div class="hd"><span class="seal">日</span><h2>Ежедневный квест</h2><small class="num" id="clock">${left()}</small></div>
  ${s.dailyDone?'<div class="done-st">完成</div>':''}
- <p class="sub">${s.dailyDone?'Выполнено. Новый квест появится в полночь.':'Нажимай на пункт, когда сделала. Около 5–10 минут.'}</p>
+ <p class="sub">${s.dailyDone?'Выполнено. Новый квест появится в полночь.':'Нажимай на пункт, когда сделала. Около 20 минут.'}</p>
  ${s.lazy&&!s.dailyDone?'<p class="lazyon">Ленивый день: цели втрое меньше. Серия сохранится, но пути сегодня не вырастут.</p>':''}
  ${rows}
  ${s.dailyDone?'':`<div class="foot"><span class="rew">Награда: ${s.lazy?'30 опыта, серия сохранится':`${60+Math.min(s.streak+1,10)*5} опыта, +1 к серии, пути растут`}</span>
@@ -369,13 +374,13 @@ function vStatus(){
 }
 function vPaths(){
  return `<section class="win"><div class="hd"><span class="seal">道</span><h2>Пути</h2></div>
- <p class="note">Каждые <b>3 полных дня</b> цель немного растёт. Ленивые дни рост не двигают. Если тяжело, откати ступень назад: это не позор, а мудрость. Если легко, шагни вперёд.</p></section>`+
+ <p class="note">Каждые <b>14 полных дней</b> (примерно раз в две недели) цель немного растёт. Ленивые дни рост не двигают. Если тяжело, откати ступень назад: это не позор, а мудрость. Если легко, шагни вперёд.</p></section>`+
  TRACKS.map(t=>{
   if(s.lvl<t.lv)return `<section class="win path off"><div class="row"><h3>${t.at(0).name}</h3><span class="tag">уровень ${t.lv}</span></div><p>Путь откроется на ${t.lv} уровне. ${t.tip}</p></section>`;
-  const st=step(t.id),cur=t.at(st),nx=t.at(st+1),rest=3-s.tracks[t.id].n%3;
+  const st=step(t.id),cur=t.at(st),nx=t.at(st+1),rest=GROW-s.tracks[t.id].n%GROW;
   return `<section class="win path"><div class="row"><h3>${cur.name}</h3><span class="tag">ступень ${st+1}</span></div>
-  <div class="row" style="margin-top:6px"><span class="big">${cur.goal}<i>${cur.unit}</i></span><span class="note">${nx.goal!==cur.goal||nx.name!==cur.name?`дальше ${nx.name!==cur.name?nx.name.toLowerCase()+' ':''}${nx.goal} через ${rest} дн.`:'максимум пути'}</span></div>
-  <div class="dots" style="margin-top:8px">${[0,1,2].map(i=>`<i class="${i<s.tracks[t.id].n%3?'on':''}"></i>`).join('')}</div>
+  <div class="row" style="margin-top:6px"><span class="big">${cur.goal}<i>${cur.unit}</i></span><span class="note">${nx.goal!==cur.goal||nx.name!==cur.name?`дальше ${nx.name!==cur.name?nx.name.toLowerCase()+' ':''}${nx.goal} через ${days(rest)}`:'максимум пути'}</span></div>
+  <div class="xpl" style="margin:10px 0 4px"><span>До роста</span><span class="num">${s.tracks[t.id].n%GROW} / ${GROW} дн.</span></div>${bar(s.tracks[t.id].n%GROW/GROW)}
   ${t.id==='pu'?`<div class="lad">${PU.map((p,i)=>`<span class="${i<cur.stage?'past':i===cur.stage?'now':''}">${p[4]}</span>`).join('')}</div>`:''}
   <p>${t.tip} Качает: ${STATS[t.stat]}.</p>
   <div class="two"><button data-act="hard" data-id="${t.id}" ${st<=0?'disabled':''}>Тяжело, назад</button><button data-act="easy" data-id="${t.id}">Легко, вперёд</button></div></section>`}).join('');
@@ -407,7 +412,7 @@ function vSystem(){
  const titles=ACH.filter(a=>s.ach[a[0]]).map(a=>a[3]);
  return `<section class="win"><div class="hd"><span class="seal">我</span><h2>Ученица</h2></div><label for="pn">Имя</label><input id="pn" data-f="pname" maxlength="30" value="${esc(s.name)}">
  ${titles.length?`<label for="pt" style="margin-top:10px">Титул</label><select id="pt" data-f="ptitle"><option value="">Без титула</option>${titles.map(t=>`<option${t===s.title?' selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</section>
- <section class="win"><div class="hd"><span class="seal">规</span><h2>Правила</h2></div><p class="note">Ежедневный квест открывается в полночь. Выполнила всё, значит серия растёт, а каждые 3 таких дня растут пути. В ленивый день цели втрое меньше: так можно 2 раза в неделю, и серия не сгорит. Пропуск призывает <b>демона лени</b>: он забирает половину опыта, пока не выполнишь полный квест.</p></section>
+ <section class="win"><div class="hd"><span class="seal">规</span><h2>Правила</h2></div><p class="note">Ежедневный квест открывается в полночь. Выполнила всё, значит серия растёт, а каждые 14 таких дней (примерно раз в две недели) растут пути. В ленивый день цели втрое меньше: так можно 2 раза в неделю, и серия не сгорит. Пропуск призывает <b>демона лени</b>: он забирает половину опыта, пока не выполнишь полный квест.</p></section>
  <section class="win"><div class="hd"><span class="seal">装</span><h2>Установка на iPhone</h2></div><p class="note">Открой страницу в <b>Safari</b>, нажми <b>Поделиться</b>, затем <b>На экран «Домой»</b>. Прогресс хранится только на этом телефоне, поэтому иногда делай резервную копию.</p></section>
  <section class="win"><div class="hd"><span class="seal">存</span><h2>Резервная копия</h2></div>
  <div class="stack"><button data-act="exp">Скопировать сохранение</button></div>
